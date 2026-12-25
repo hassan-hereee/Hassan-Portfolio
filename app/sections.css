@@ -703,6 +703,10 @@ figcaption {
     grid-row: 1;
     aspect-ratio: 1.55;
   }
+  /* Single column: the pinned stage would sit under the scrolling rows. */
+  .showcase > div:first-child {
+    position: static;
+  }
   .project-rows a {
     gap: 18px;
   }
@@ -710,7 +714,7 @@ figcaption {
     margin-top: 4px;
   }
   .reel figure {
-    flex-basis: 84vw;
+    flex-basis: min(74vw, 300px);
   }
   .reel {
     gap: 16px;

@@ -526,6 +526,11 @@ footer {
     padding: 0 4px;
     gap: 6px;
   }
+  .logo {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+  }
   .logo .mark {
     width: 50px;
   }
@@ -610,5 +615,25 @@ footer {
   .logo:hover .mark {
     transform: rotateX(18deg) rotateY(-25deg);
     filter: drop-shadow(3px 3px 0 #c8ff00);
+  }
+}
+
+/* Touch devices of any width get 44px hit areas. */
+@media (pointer: coarse) {
+  .endline a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .email-row > a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .nav a {
+    min-width: 44px;
+    text-align: center;
   }
 }
