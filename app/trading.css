@@ -133,8 +133,8 @@
 .chart-top button {
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
 }
 .chart > svg {
   width: 100%;
@@ -394,9 +394,6 @@
   }
   .chart-top {
     padding: 4px 10px 0;
-  }
-  .chart-top button {
-    width: 38px;
   }
   .chart text {
     font-size: 25px;
