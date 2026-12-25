@@ -121,7 +121,7 @@ export function Hero() {
       <Lettering/>
       <div className="portrait" aria-hidden="true">
         <div className="person">
-          <Image src="/images/hassan-hi.webp" width={1440} height={2556} unoptimized alt="" fetchPriority="high" loading="eager"/>
+          <Image src="/images/hassan-hi.webp" width={2304} height={4092} unoptimized alt="" fetchPriority="high" loading="eager"/>
         </div>
       </div>
     </div>

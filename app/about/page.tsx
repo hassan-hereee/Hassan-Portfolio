@@ -20,9 +20,9 @@ export default function About() {
       <div className="duo">
         <Image
           unoptimized
-          width={720}
-          height={1278}
-          src="/images/hassan.jpg"
+          width={1200}
+          height={2131}
+          src="/images/hassan-about.webp"
           alt="Hassan Irfan sitting outside with his phone"
           preload
         />
