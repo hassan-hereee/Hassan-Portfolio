@@ -3,28 +3,39 @@
 @source not "../.qa";
 :root {
   color-scheme: dark;
-  --bg: #090a0b;
-  --panel: #111315;
-  --ink: #f1f0ea;
-  --muted: #acafb3;
-  --copper: #e3aa72;
-  --line: #2e3032;
-  --steel: #aab8c8;
+  --bg: #070707;
+  --panel: #0d0d0d;
+  --ink: #ffffff;
+  --muted: #8f8f8f;
+  --acid: #c8ff00;
+  --line: #242424;
+  --steel: #b8b8b8;
   --up: #49ad88;
   --down: #db6a67;
   --gutter: clamp(24px, 6.1vw, 132px);
   --header: clamp(76px, 10svh, 106px);
-  --ease: cubic-bezier(0.19, 1, 0.22, 1);
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
   --gap: clamp(78px, 9vw, 178px);
 }
+/* Vertical hairline grid guides — brutalist-editorial registration rules.
+   Kept as a body background layer so no section can ever paint over text. */
 html {
   scroll-behavior: smooth;
   scroll-padding-top: calc(var(--header) + 1rem);
-  scrollbar-color: #79604c #0c0c0c;
+  scrollbar-color: #c8ff00 #0a0a0a;
 }
 body {
   margin: 0;
-  background: var(--bg);
+  background-color: var(--bg);
+  background-image: repeating-linear-gradient(
+      to right,
+      #ffffff10 0 1px,
+      transparent 1px calc(100% / 6)
+    );
+  background-size: min(1720px, calc(100% - 2 * var(--gutter))) 100%;
+  background-position: center top;
+  background-attachment: fixed;
+  background-repeat: no-repeat;
   color: var(--ink);
   font:
     400 16px/1.55 var(--public),
@@ -32,9 +43,18 @@ body {
   overflow-wrap: break-word;
   -webkit-font-smoothing: antialiased;
 }
+@media (max-width: 760px) {
+  body {
+    background-image: repeating-linear-gradient(
+      to right,
+      #ffffff0e 0 1px,
+      transparent 1px calc(100% / 3)
+    );
+  }
+}
 ::selection {
-  color: #090a0b;
-  background: var(--copper);
+  color: #070707;
+  background: var(--acid);
 }
 a,
 button,
@@ -75,10 +95,10 @@ button {
 a:hover,
 button:hover,
 summary:hover {
-  color: var(--copper);
+  color: var(--acid);
 }
 :focus-visible {
-  outline: 2px solid var(--copper);
+  outline: 2px solid var(--acid);
   outline-offset: 5px;
 }
 svg.lucide {
@@ -129,7 +149,7 @@ p {
 }
 .mast.scrolled,
 .mast:has(.open) {
-  background: #090a0bf5;
+  background: #070707f7;
   box-shadow: 0 1px 0 #ffffff15;
 }
 .mast .wrap {
@@ -174,7 +194,7 @@ p {
   left: -13px;
   width: 5px;
   height: 5px;
-  background: var(--copper);
+  background: var(--acid);
   border-radius: 50%;
   transform: scale(0);
   transition: transform 0.35s var(--ease);
@@ -193,19 +213,19 @@ p {
   white-space: nowrap;
 }
 .talk {
-  border: 1px solid #ffffff50;
+  border: 1px solid #ffffff59;
   padding: 0 20px;
   min-height: 44px;
-  border-radius: 4px;
+  border-radius: 0;
 }
 .talk svg,
 .text-link svg,
 .feature-copy svg {
-  color: var(--copper);
+  color: var(--acid);
 }
 .talk:hover,
 .talk[aria-current] {
-  border-color: var(--copper);
+  border-color: var(--acid);
 }
 .mobile-toggle {
   display: none;
@@ -218,16 +238,16 @@ p {
   min-height: 48px;
 }
 .cta {
-  background: var(--copper);
-  color: #15110e;
+  background: var(--acid);
+  color: #070707;
   padding: 0 clamp(20px, 1.8vw, 38px);
   height: clamp(52px, 3.9vw, 68px);
   gap: 22px;
-  border-radius: 4px;
+  border-radius: 0;
 }
 .cta:hover {
-  color: var(--bg);
-  background: #f5c28f;
+  color: #070707;
+  background: #ffffff;
 }
 .cta svg {
   stroke-width: 2;
@@ -243,7 +263,7 @@ p {
   left: 0;
   right: 0;
   height: 1px;
-  background: var(--copper);
+  background: var(--acid);
   transform: scaleX(0);
   transform-origin: left;
   transition: transform 0.5s var(--ease);
@@ -283,34 +303,41 @@ p {
   z-index: 150;
   left: 0;
   top: 0;
-  color: #14110f;
-  background: var(--copper);
-  padding: 6px 9px;
-  font: 12px var(--plex);
+  color: #070707;
+  background: var(--acid);
+  padding: 6px 10px;
+  font: 700 11px/1 var(--plex);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
   white-space: nowrap;
   margin: 15px;
-  transition: transform 0.085s ease-out;
+  border: 1px solid #070707;
+  box-shadow: 3px 3px 0 #000000cc;
+  transition: transform 0.14s var(--ease);
 }
 .cursor:empty {
-  background: none;
-  margin: -9px;
-  width: 18px;
-  height: 18px;
+  background: var(--acid);
+  margin: -5px;
+  width: 10px;
+  height: 10px;
   padding: 0;
-  border: 1px solid #e8b5809e;
-  border-radius: 50%;
+  border: 0;
+  box-shadow: none;
   transition:
     scale 0.25s,
     transform 0.11s ease-out;
 }
 .cursor.pointing:empty {
-  scale: 1.65;
+  scale: 2.1;
+}
+.cursor.link:empty {
+  scale: 0.55;
 }
 .cursor:before,
 .cursor:after {
   content: "";
   position: absolute;
-  background: var(--copper);
+  background: var(--acid);
 }
 .cursor:empty:before {
   width: 6px;
@@ -334,7 +361,7 @@ p {
   inset: 0 0 auto 0;
   height: 3px;
   z-index: 120;
-  background: var(--copper);
+  background: var(--acid);
   transform-origin: left;
   animation: loading 1.2s var(--ease);
 }
@@ -379,7 +406,7 @@ footer {
   vertical-align: top;
   width: 0.85em;
   height: 0.85em;
-  color: var(--copper);
+  color: var(--acid);
 }
 .closing p {
   margin: 24px 0;
@@ -408,7 +435,7 @@ footer {
 }
 .copy svg {
   width: 19px;
-  color: var(--copper);
+  color: var(--acid);
 }
 .copy span:not(:empty) {
   position: absolute;
@@ -417,7 +444,7 @@ footer {
   width: max-content;
   max-width: 200px;
   font: 13px var(--public);
-  background: var(--copper);
+  background: var(--acid);
   color: var(--bg);
   padding: 8px;
   animation: rise 0.35s var(--ease);
@@ -582,6 +609,6 @@ footer {
   }
   .logo:hover .mark {
     transform: rotateX(18deg) rotateY(-25deg);
-    filter: drop-shadow(1px 1px #bd8755) drop-shadow(1px 2px #936234) drop-shadow(2px 2px #613917);
+    filter: drop-shadow(3px 3px 0 #c8ff00);
   }
 }

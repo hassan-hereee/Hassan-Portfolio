@@ -27,7 +27,7 @@ export function Waves({ closing=false }:{closing?:boolean}){
     lamp.width=lamp.height=40;
     const glow=lamp.getContext("2d")!;
     const fade=glow.createRadialGradient(20,20,0,20,20,20);
-    fade.addColorStop(0,"#ffcc92");fade.addColorStop(.16,"#ff9744aa");fade.addColorStop(.5,"#ff761d2e");fade.addColorStop(1,"#ff641000");
+    fade.addColorStop(0,"#eaff7a");fade.addColorStop(.16,"#c8ff00aa");fade.addColorStop(.5,"#c8ff002e");fade.addColorStop(1,"#c8ff0000");
     glow.fillStyle=fade;glow.fillRect(0,0,40,40);
 
     function paint(now:number){
@@ -44,7 +44,7 @@ export function Waves({ closing=false }:{closing?:boolean}){
       const small=width<780;
       g.clearRect(0,0,width,height);
       g.globalCompositeOperation="lighter";
-      g.fillStyle="#ffb066";
+      g.fillStyle="#c8ff00";
       for(const p of dust){
         const z=p.z;
         const x=p.x*width+16*sin(t*p.drift*19+p.phase)+z*(mx-.5)*-48;
@@ -64,7 +64,7 @@ export function Waves({ closing=false }:{closing?:boolean}){
         const edge=Math.pow(Math.abs(v-.5)*2,3);
         const phase=t*.85+v*2.9;
         const alpha=(.17+.22*edge+.065*sin(t+v*16))*(closing?.65:1);
-        g.fillStyle=i%5===0?"#ffb568":"#f5823e";
+        g.fillStyle=i%5===0?"#eaff7a":"#c8ff00";
         g.globalAlpha=alpha;
         const stroke=i%6===0;
         if(stroke){g.beginPath();g.lineWidth=i%18===0?1:.6}
@@ -83,7 +83,7 @@ export function Waves({ closing=false }:{closing?:boolean}){
           if(stroke)g.lineTo(x,y);
         }
         if(stroke){
-          g.strokeStyle="#dc6b31";g.globalAlpha=alpha*.7;g.stroke();
+          g.strokeStyle="#9fd400";g.globalAlpha=alpha*.7;g.stroke();
           const k=(t*.08+v*4.618)%1;
           const driftY=(.57+amplitude*(sin(k*10.6+phase)*.52+cos(k*15.3-3*v-t*.62)*.24+sin(k*5.2+v*1.35+t*.42)*.24+(v-.5)*.82)+lift*exp(-((k-mx)**2)*31)*.45+sin(t+13*k+v*5)*.023)*height;
           g.globalAlpha=.85;g.drawImage(lamp,k*width-10,driftY-10,20,20);

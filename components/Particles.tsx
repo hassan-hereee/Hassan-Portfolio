@@ -87,15 +87,15 @@ export function Particles({ intro = false, label = "HI" }: { intro?: boolean; la
       frame=0;
       if (!visible) return;
       if (!start) start = now;
-      const t = (now - start) / (intro ? 1040 : 780);
+      const t = (now - start) / (intro ? 1600 : 780);
       const disperse =
-        Math.pow(Math.max(0, 1 - t * 1.85), 3) + (intro ? Math.pow(Math.max(0, t - 0.65) * 3, 3) : 0);
+        Math.pow(Math.max(0, 1 - t * 2.4), 3) + (intro ? Math.pow(Math.max(0, t - 0.6) * 6, 3) : 0);
       ctx!.clearRect(0, 0, width, height);
       for (const p of points) {
         const dx = p.x - mouseX,
           dy = p.y - mouseY;
         const f = Math.pow(Math.max(0, 1 - Math.hypot(dx, dy) / 115), 2);
-        ctx!.fillStyle = p.warm ? "#dfa974" : "#f1f0ea";
+        ctx!.fillStyle = p.warm ? "#c8ff00" : "#f1f0ea";
         ctx!.fillRect(
           p.x + p.vx * disperse + dx * f * 2,
           p.y + p.vy * disperse + dy * f * 2,
@@ -143,7 +143,7 @@ export function Particles({ intro = false, label = "HI" }: { intro?: boolean; la
       }
     });
     const timeout = intro
-      ? setTimeout(() => document.body.classList.remove("entering"), 1580)
+      ? setTimeout(() => document.body.classList.remove("entering"), 1760)
       : undefined;
     return () => {
       visible = false;
@@ -156,5 +156,5 @@ export function Particles({ intro = false, label = "HI" }: { intro?: boolean; la
       if (intro) document.body.classList.remove("entering");
     };
   }, [intro, label, motion]);
-  return <canvas aria-hidden="true" className={intro ? "intro" : "particles"} ref={ref} />;
+  return <canvas aria-hidden="true" className={intro ? "intro-canvas" : "particles"} ref={ref} />;
 }

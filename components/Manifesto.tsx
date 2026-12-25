@@ -27,7 +27,7 @@ export function Manifesto(){
           trigger:section,start:"top 78%",end:"bottom 52%",scrub:.3,
           onUpdate: s=>{progress=s.progress;update?.(progress)}
         }});
-        timeline.fromTo(".words span",{color:"#868485"},{color:(i:number)=>i===13||i===16||i===18?"#e8ad73":"#f5f2ec",stagger:.06,duration:.2,ease:"none"})
+        timeline.fromTo(".words span",{color:"#868485"},{color:(i:number)=>i===13||i===16||i===18?"#c8ff00":"#f5f2ec",stagger:.06,duration:.2,ease:"none"})
           .fromTo(".bearing",{rotate:-35,scale:.85},{rotate:68,scale:1.04,ease:"none",duration:1.5},0)
           .fromTo(".reading-line i",{scaleX:0},{scaleX:1,ease:"none",duration:1.5},0);
       },section);
@@ -52,7 +52,7 @@ export function Manifesto(){
           <circle cx="220" cy="220" r="204" opacity=".36"/>
           <circle cx="220" cy="220" r="190" strokeWidth="6" strokeDasharray="1 9" opacity=".65"/>
           <circle cx="220" cy="220" r="169" opacity=".24"/>
-          <circle cx="220" cy="16" r="4" fill="var(--copper)"/>
+          <circle cx="220" cy="16" r="4" fill="var(--acid)"/>
           <path d="M202 16h36 M220 0v34 M14 215v10 M426 215v10 M216 424h8" strokeWidth="2" />
         </svg>
         <div className="sculpture"><Mark/></div>

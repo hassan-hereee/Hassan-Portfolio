@@ -25,8 +25,26 @@ function Featured(){
   const [index,select]=useState(0);
   const [dir,change]=useState(1);
   const current=projects[index];
+  const aside=useRef<HTMLElement>(null);
+  const held=useRef(false);
+  const motion=useMotionEnabled();
   const move=(amount:number)=>{change(amount);select(i=>(i+amount+projects.length)%projects.length)};
-  return <aside className="feature" aria-label="Featured projects">
+  // Hands-free preview cycle: advances on its own, holds while hovered/focused
+  // or once the hero scrolls out of view.
+  useEffect(()=>{
+    if(!motion)return;
+    let visible=true;
+    const node=aside.current;
+    const io=new IntersectionObserver(([e])=>{visible=e.isIntersecting});
+    if(node)io.observe(node);
+    const id=setInterval(()=>{if(visible&&!held.current)move(1)},5600);
+    return ()=>{clearInterval(id);io.disconnect()};
+  },[motion]);
+  return <aside ref={aside} className="feature" aria-label="Featured projects"
+    onPointerEnter={()=>{held.current=true}}
+    onPointerLeave={()=>{held.current=false}}
+    onFocusCapture={()=>{held.current=true}}
+    onBlurCapture={()=>{held.current=false}}>
     <div className="feature-top"><span className="mono">Featured project</span>
     <div className="feature-controls">
       <span className="counter mono">0{index+1} <i>/</i> 03</span>
@@ -103,7 +121,7 @@ export function Hero() {
       <Lettering/>
       <div className="portrait" aria-hidden="true">
         <div className="person">
-          <Image src="/images/hassan.jpg" width={720} height={1278} unoptimized alt="" fetchPriority="high" loading="eager"/>
+          <Image src="/images/hassan-hi.webp" width={1440} height={2556} unoptimized alt="" fetchPriority="high" loading="eager"/>
         </div>
       </div>
     </div>
@@ -121,4 +139,10 @@ export function Hero() {
     </div>
   </section>
 }
-export function Introduction(){return <Particles intro/>}
+export function Introduction(){
+  const skip=()=>{document.body.classList.remove("entering")};
+  return <div className="intro">
+    <Particles intro/>
+    <button type="button" className="skip-intro mono" onClick={skip}>Skip intro</button>
+  </div>;
+}
