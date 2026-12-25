@@ -32,11 +32,11 @@ export default async function SocialImage() {
           right: -85,
           top: 75,
           borderRadius: "50%",
-          background: "#e3aa72",
+          background: "#c8ff00",
         }}
       />
       <div style={{ display: "flex", fontSize: 140, letterSpacing: -5 }}>HASSAN IRFAN</div>
-      <div style={{ display: "flex", fontSize: 44, color: "#e3aa72" }}>
+      <div style={{ display: "flex", fontSize: 44, color: "#c8ff00" }}>
         FULL STACK DEVELOPER &amp; TRADER
       </div>
     </div>,

@@ -6,6 +6,7 @@ import { ArrowDownRight, ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-reac
 import { useRef, useState } from "react";
 import { projects,screen } from "@/data/projects";
 import { useMotionEnabled } from "./Motion";
+import { useScrollIndex } from "./scroll-index";
 
 export function Work(){
   const [index,select]=useState(0);
@@ -14,6 +15,9 @@ export function Work(){
   const project=projects[index];
   const swipe=useRef(0);
   const blockClick=useRef(false);
+  const rows=useRef<HTMLDivElement>(null);
+  // Scroll walks the active row so the sticky stage cycles hands-free.
+  useScrollIndex(rows, projects.length, select, "top 70%", "bottom 55%");
   const change=(next:number,dir=next-index)=>{
     if(next===index)return;
     turn(Math.sign(dir));
@@ -62,7 +66,7 @@ export function Work(){
           </div>
         </div>
         <div>
-          <div className="project-rows">
+          <div className="project-rows" ref={rows}>
             {projects.map((p,i)=><Link key={p.slug} href={"/projects/"+p.slug} className={index===i?"chosen":""} data-cursor="Case study"
             onPointerEnter={e=>{if(e.pointerType==="mouse")change(i)}} onFocus={()=>change(i)}>
               <span className="mono">0{i+1}</span>

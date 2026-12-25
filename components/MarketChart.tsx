@@ -149,7 +149,7 @@ export default function MarketChart({
         ))}
         <svg x={start} y="0" width={range} height="426" overflow="hidden">
           <g transform={"translate(" + -shift + " 0) scale(" + zoom + " 1) translate(" + -start + " 0)"}>
-            <rect x={start} y={y(72)} width={range * 0.45} height={y(28) - y(72)} fill="#e3aa7211" />
+            <rect x={start} y={y(72)} width={range * 0.45} height={y(28) - y(72)} fill="#c8ff0011" />
             {step === 4 && (
               <g className="trade-zones">
                 <rect
@@ -194,7 +194,7 @@ export default function MarketChart({
         </svg>
         {levels.map(([name, val]) => (
           <g key={name}>
-            <path d={"M28 " + y(val) + "H" + end} stroke="#dda572" strokeDasharray="6 6" />
+            <path d={"M28 " + y(val) + "H" + end} stroke="#c8ff00" strokeDasharray="6 6" />
             <text x={34} y={y(val) - 9}>
               {name}
             </text>
@@ -202,7 +202,7 @@ export default function MarketChart({
         ))}
         {step > 0 && (
           <g transform={"translate(" + (start + (sweepX - start) * zoom - shift) + " " + sweepY + ")"}>
-            <circle r="12" className="sweep" fill="none" stroke="#e3aa72" strokeWidth="2.5" />
+            <circle r="12" className="sweep" fill="none" stroke="#c8ff00" strokeWidth="2.5" />
             <text x="19" y="5">
               Sweep
             </text>
@@ -240,7 +240,7 @@ export default function MarketChart({
               <g key={name} opacity={focus < 0 || focus === i ? 1 : 0.55}>
                 <path
                   d={"M240 " + (139 + i * 60) + "H794"}
-                  stroke={focus === i ? "#e3aa72" : "#bec7cf"}
+                  stroke={focus === i ? "#c8ff00" : "#bec7cf"}
                   strokeDasharray="3 6"
                 />
                 <text x="658" y={132 + i * 60}>

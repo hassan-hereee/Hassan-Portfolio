@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { Header, Pointer } from "@/components/Shell";
 import { Footer } from "@/components/Footer";
+import { Smooth } from "@/components/Smooth";
 import { site, socials } from "@/lib/site";
 import "./globals.css";
 import "./hero.css";
@@ -56,6 +57,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <main id="main">{children}</main>
         <Footer />
         <Pointer />
+        <Smooth />
       </body>
     </html>
   );

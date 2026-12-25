@@ -14,9 +14,11 @@ import {
 } from "lucide-react";
 import { motion, MotionConfig } from "motion/react";
 import Link from "next/link";
+import { useRef } from "react";
 import { Particles } from "./Particles";
 import { ModeShape } from "./ModeShape";
 import { useMotionEnabled } from "./Motion";
+import { useScrollIndex } from "./scroll-index";
 
 const modes = [
   {
@@ -52,10 +54,13 @@ const modes = [
 export function Modes() {
   const [index, select] = useState(0);
   const enabled=useMotionEnabled();
+  const section = useRef<HTMLElement>(null);
+  // Scroll automates the tab sequence while the section passes through view.
+  useScrollIndex(section, modes.length, select);
   const mode = modes[index];
   return (
     <MotionConfig reducedMotion={enabled?"user":"always"}>
-      <section className={"modes mode-" + index} aria-label="Four operating modes">
+      <section ref={section} className={"modes mode-" + index} aria-label="Four operating modes">
         <div className="wrap">
         <div className="tabs" role="tablist" aria-label="Areas of focus">
           {modes.map(({ name, icon: Icon }, i) => (
@@ -140,8 +145,11 @@ const stack = [
 export function Architecture({ home = false }: { home?: boolean }) {
   const [index, select] = useState(0);
   const id = useId();
+  const section = useRef<HTMLElement>(null);
+  // Scroll steps through the stack layers as the band crosses the viewport.
+  useScrollIndex(section, stack.length, select, "top 65%", "bottom 55%");
   return (
-    <section className={home?"band wrap home-tech":"band wrap"}>
+    <section ref={section} className={home?"band wrap home-tech":"band wrap"}>
       <div className="section-top">
         <h2 className={home?"chapter":"title"}>{home?"How it’s built":"The stack"}</h2>
         {home && (
@@ -181,7 +189,7 @@ export function Architecture({ home = false }: { home?: boolean }) {
               </g>
             ))}
             <path d="M30 86V248" stroke="#777" strokeDasharray="3 6" />
-            <circle cx="30" cy={86 + 54 * index} r="5" fill="var(--copper)" />
+            <circle cx="30" cy={86 + 54 * index} r="5" fill="var(--acid)" />
           </svg>
           <p aria-live="polite"><span key={index}>{stack[index].detail}</span></p>
         </div>

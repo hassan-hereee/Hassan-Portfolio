@@ -27,7 +27,7 @@
 .book-link .mono,
 .book-link svg,
 .prep .mono {
-  color: var(--copper);
+  color: var(--acid);
 }
 .book-link > svg {
   width: clamp(34px, 4vw, 86px);
@@ -105,12 +105,12 @@
 }
 .switch button[aria-pressed="true"],
 .sequence button[aria-pressed="true"]:not(.icon-btn, .text-link) {
-  background: var(--copper);
+  background: var(--acid);
   color: #111;
 }
 .switch button:hover,
 .sequence button:not(.icon-btn, .text-link):hover {
-  box-shadow: inset 0 0 0 1px var(--copper);
+  box-shadow: inset 0 0 0 1px var(--acid);
 }
 .chart,
 .chart-skeleton {
@@ -216,7 +216,7 @@
   padding: 0 6px;
 }
 .sequence button.passed:not(.icon-btn, .text-link) {
-  border-color: var(--copper);
+  border-color: var(--acid);
 }
 .sequence h4,
 .daily li h3 {
@@ -269,7 +269,7 @@
   margin-top: 28px;
 }
 .decision p {
-  color: var(--copper);
+  color: var(--acid);
 }
 .calculator {
   padding: clamp(22px, 3.2vw, 68px);
@@ -300,10 +300,10 @@
 .calculator label span {
   float: right;
   font-family: var(--plex);
-  color: var(--copper);
+  color: var(--acid);
 }
 .calculator input {
-  accent-color: var(--copper);
+  accent-color: var(--acid);
   cursor: pointer;
   width: 100%;
   height: 36px;
@@ -317,7 +317,7 @@
 }
 .split-risk span {
   font-size: clamp(22px, 2vw, 42px);
-  border-top: 2px solid var(--copper);
+  border-top: 2px solid var(--acid);
   padding-top: 16px;
 }
 .split-risk small {
@@ -364,7 +364,7 @@
   padding-left: 21px;
 }
 .notes li::marker {
-  color: var(--copper);
+  color: var(--acid);
 }
 @media (max-width: 960px) {
   .explore-grid {

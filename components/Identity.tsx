@@ -4,7 +4,7 @@ export function Mark() {
       <g transform="translate(8.3 0) skewX(-12)">
         <path d="M0 0H13V14H28V0H41V40H28V25H13V40H0ZM47 0H60V40H47Z" />
       </g>
-      <circle cx="70" cy="34.5" r="5.5" fill="var(--copper)" />
+      <circle cx="70" cy="34.5" r="5.5" fill="var(--acid)" />
     </svg>
   );
 }
