@@ -16,9 +16,7 @@ export function Manifesto(){
     const host=section.querySelector<HTMLElement>(".sculpture")!;
     let disposed=false, progress=0;
     let release:(()=>void)|undefined,update:((v:number)=>void)|undefined,disposeArt:(()=>void)|undefined;
-    const observer=new IntersectionObserver(async ([entry])=>{
-      if(!entry.isIntersecting)return;
-      observer.disconnect();
+    async function start(){
       const [{gsap},{ScrollTrigger}]=await Promise.all([import("gsap"),import("gsap/ScrollTrigger")]);
       if(disposed)return;
       gsap.registerPlugin(ScrollTrigger);
@@ -27,19 +25,33 @@ export function Manifesto(){
           trigger:section,start:"top 78%",end:"bottom 52%",scrub:.3,
           onUpdate: s=>{progress=s.progress;update?.(progress)}
         }});
-        timeline.fromTo(".words span",{color:"#868485"},{color:(i:number)=>i===13||i===16||i===18?"#c8ff00":"#f5f2ec",stagger:.06,duration:.2,ease:"none"})
+        timeline.fromTo(".words span",{color:"#939393"},{color:(i:number)=>i===11||i===14||i===18?"#c8ff00":"#ffffff",stagger:.06,duration:.2,ease:"none"})
           .fromTo(".bearing",{rotate:-35,scale:.85},{rotate:68,scale:1.04,ease:"none",duration:1.5},0)
           .fromTo(".reading-line i",{scaleX:0},{scaleX:1,ease:"none",duration:1.5},0);
       },section);
       release=()=>context.revert();
-      if(innerWidth<768 || (navigator.hardwareConcurrency||4)<4 || !document.createElement("canvas").getContext("webgl2"))return;
-      const {buildSculpture}=await import("./sculpture");
-      if(disposed)return;
-      const art=buildSculpture(host);
+      if(innerWidth<768 || (navigator.hardwareConcurrency||4)<4 || !window.WebGL2RenderingContext)return;
+      const artModule=await import("./sculpture").catch(()=>null);
+      if(disposed || !artModule)return;
+      const art=artModule.buildSculpture(host);
+      if(!art)return;
       disposeArt=art.dispose;update=art.draw;update(progress);
-    },{rootMargin:"60px"});
-    observer.observe(section);
-    return ()=>{disposed=true;observer.disconnect();release?.();disposeArt?.()}
+    }
+    const observer=new IntersectionObserver(([entry])=>{
+      if(!entry.isIntersecting||!entry.intersectionRect.height)return;
+      observer.disconnect();
+      if(disposed)return;
+      void start();
+    },{rootMargin:"0px 0px -12% 0px",threshold:.01});
+    const intro=document.querySelector(".intro[open]");
+    const watch=()=>observer.observe(section);
+    if(intro)intro.addEventListener("close",watch,{once:true});
+    else watch();
+    return ()=>{
+      disposed=true;
+      intro?.removeEventListener("close",watch);
+      observer.disconnect();release?.();disposeArt?.();
+    }
   },[motion]);
   return <section className="manifesto" id="principles" ref={root}>
     <div className="wrap credo">

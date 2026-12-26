@@ -2,26 +2,75 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowDownRight, ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowDownRight, ArrowLeft, ArrowRight, ArrowUpRight, Maximize2, X } from "lucide-react";
 import { useRef, useState } from "react";
-import { projects,screen } from "@/data/projects";
+import { projects, screen, type Project } from "@/data/projects";
 import { useMotionEnabled } from "./Motion";
+import { Compare, PuzzleDiagram, Walkthrough } from "./Projects";
 import { useScrollIndex } from "./scroll-index";
+
+function ProjectPreview({ project }: { project: Project }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [demo, show] = useState<Project | null>(null);
+  return (
+    <>
+      <button className="demo-open" aria-haspopup="dialog" onClick={() => {
+        show(project);
+        dialog.current?.showModal();
+      }}>
+        Preview {project.name} <Maximize2 size={16} />
+      </button>
+      <dialog
+        ref={dialog}
+        className={`project-preview ${demo?.slug ?? project.slug}`}
+        aria-label={`${demo?.name ?? project.name} preview`}
+        data-lenis-prevent
+        onClose={() => show(null)}
+        onClick={(e) => { if (e.target === e.currentTarget) e.currentTarget.close(); }}
+      >
+        <div className="preview-body">
+          <div className="preview-head">
+            <h2>{demo?.name ?? project.name}</h2>
+            <form method="dialog">
+              <button className="icon-btn" type="submit" aria-label="Close preview"><X /></button>
+            </form>
+          </div>
+          {demo && (
+            <>
+              {demo.slug === "puzzroo" ? (
+                <div className="preview-puzzle">
+                  <Image unoptimized width={1280} height={800} src={screen(demo.slug, 1)} alt={demo.screens[1]} />
+                  <PuzzleDiagram />
+                </div>
+              ) : demo.slug === "crushsvg" ? <Compare /> : <Walkthrough project={demo} />}
+              <div className="preview-links">
+                <span>{demo.category}</span>
+                <Link href={`/projects/${demo.slug}`} className="text-link">
+                  View case study <ArrowUpRight size={18} />
+                </Link>
+              </div>
+            </>
+          )}
+        </div>
+      </dialog>
+    </>
+  );
+}
 
 export function Work(){
   const [index,select]=useState(0);
   const [direction,turn]=useState(1);
   const motion=useMotionEnabled();
   const project=projects[index];
-  const swipe=useRef(0);
+  const swipe=useRef({x:0,y:0});
   const blockClick=useRef(false);
   const rows=useRef<HTMLDivElement>(null);
   // Scroll walks the active row so the sticky stage cycles hands-free.
-  useScrollIndex(rows, projects.length, select, "top 70%", "bottom 55%");
+  const pick=useScrollIndex(rows, projects.length, select, "top 70%", "bottom 55%");
   const change=(next:number,dir=next-index)=>{
     if(next===index)return;
     turn(Math.sign(dir));
-    select((next+projects.length)%projects.length)
+    pick((next+projects.length)%projects.length)
   };
   return <section className="project-index work" id="work" aria-label="Selected work">
     <div className="wrap">
@@ -39,10 +88,17 @@ export function Work(){
               el.style.setProperty("--pitch",(.5-(e.clientY-box.top)/box.height)*14+"deg");
             }}
             onPointerLeave={e=>{e.currentTarget.style.removeProperty("--tilt");e.currentTarget.style.removeProperty("--pitch")}}
-            onTouchStart={e=>{swipe.current=e.touches[0].clientX;blockClick.current=false}}
+            onTouchStart={e=>{
+              swipe.current={x:e.touches[0].clientX,y:e.touches[0].clientY};
+              blockClick.current=false;
+            }}
             onTouchEnd={e=>{
-              const dist=swipe.current-e.changedTouches[0].clientX;
-              if(Math.abs(dist)>50){blockClick.current=true;change(index+Math.sign(dist),dist)}
+              const dist=swipe.current.x-e.changedTouches[0].clientX;
+              const dy=swipe.current.y-e.changedTouches[0].clientY;
+              if(Math.abs(dist)>50 && Math.abs(dist)>Math.abs(dy)){
+                blockClick.current=true;
+                change(index+Math.sign(dist),dist);
+              }
             }}
             onClick={e=>{if(blockClick.current&&e.detail){e.preventDefault();blockClick.current=false}}}>
             <span className="work-shadow" aria-hidden="true">{project.name}</span>
@@ -61,20 +117,24 @@ export function Work(){
               <button className="icon-btn" onClick={()=>change(index-1,-1)} aria-label="Previous work preview"><ArrowLeft/></button>
               <button className="icon-btn" onClick={()=>change(index+1,1)} aria-label="Next work preview"><ArrowRight/></button>
             </div>
-            {project.url?<a className="text-link" href={project.url} target="_blank" rel="noopener noreferrer">Visit {project.name}{project.slug==="puzzroo"?" beta":""} <ArrowUpRight size={18}/></a>:
-            <Link className="text-link" href={"/projects/"+project.slug}>Try the comparison <ArrowUpRight size={18}/></Link>}
+            <ProjectPreview project={project}/>
           </div>
         </div>
         <div>
           <div className="project-rows" ref={rows}>
             {projects.map((p,i)=><Link key={p.slug} href={"/projects/"+p.slug} className={index===i?"chosen":""} data-cursor="Case study"
-            onPointerEnter={e=>{if(e.pointerType==="mouse")change(i)}} onFocus={()=>change(i)}>
+            onPointerMove={e=>{if(e.pointerType==="mouse")change(i)}} onFocus={()=>change(i)}>
               <span className="mono">0{i+1}</span>
               <span>{p.name}<small>{p.category}</small></span>
               <ArrowDownRight/>
             </Link>)}
           </div>
           <p aria-live="polite" className="work-description"><span key={project.slug}>{project.description}</span></p>
+          <div className="work-source">
+            <span>{project.tech.slice(0, 3).join(" / ")}</span>
+            {project.url?<a className="text-link" href={project.url} target="_blank" rel="noopener noreferrer">Visit {project.name}{project.slug==="puzzroo"?" beta":""} <ArrowUpRight size={18}/></a>:
+            <Link className="text-link" href={"/projects/"+project.slug}>View case study <ArrowUpRight size={18}/></Link>}
+          </div>
         </div>
       </div>
     </div>
