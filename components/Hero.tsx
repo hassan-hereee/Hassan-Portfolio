@@ -3,9 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Globe2 } from "lucide-react";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState } from "react";
 import { projects, screen } from "@/data/projects";
-import { Particles } from "./Particles";
 import { Waves } from "./Waves";
 import { useMotionEnabled } from "./Motion";
 
@@ -26,34 +25,28 @@ function Featured(){
   const [dir,change]=useState(1);
   const current=projects[index];
   const aside=useRef<HTMLElement>(null);
-  const held=useRef(false);
   const motion=useMotionEnabled();
   const move=(amount:number)=>{change(amount);select(i=>(i+amount+projects.length)%projects.length)};
-  // Hands-free preview cycle: advances on its own, holds while hovered/focused
-  // or once the hero scrolls out of view.
+  // The progress line is the clock. Pausing it also holds the current link.
   useEffect(()=>{
     if(!motion)return;
-    let visible=true;
-    const node=aside.current;
-    const io=new IntersectionObserver(([e])=>{visible=e.isIntersecting});
-    if(node)io.observe(node);
-    const id=setInterval(()=>{if(visible&&!held.current)move(1)},5600);
-    return ()=>{clearInterval(id);io.disconnect()};
+    const node=aside.current!;
+    const io=new IntersectionObserver(([entry])=>node.classList.toggle("cycling",entry.isIntersecting));
+    io.observe(node);
+    return ()=>{io.disconnect();node.classList.remove("cycling")};
   },[motion]);
-  return <aside ref={aside} className="feature" aria-label="Featured projects"
-    onPointerEnter={()=>{held.current=true}}
-    onPointerLeave={()=>{held.current=false}}
-    onFocusCapture={()=>{held.current=true}}
-    onBlurCapture={()=>{held.current=false}}>
+  return <aside ref={aside} className="feature" aria-label="Featured projects">
     <div className="feature-top"><span className="mono">Featured project</span>
     <div className="feature-controls">
-      <span className="counter mono">0{index+1} <i>/</i> 03</span>
+      <span className="counter mono">0{index+1} <i>/</i> 0{projects.length}</span>
       <button aria-label="Previous featured project" onClick={()=>move(-1)}><ArrowLeft/></button>
       <button aria-label="Next featured project" onClick={()=>move(1)}><ArrowRight/></button>
-    </div></div>
+    </div>
+    <span key={index} className="feature-progress" aria-hidden="true" onAnimationEnd={()=>move(1)}/>
+    </div>
     <Link href={"/projects/"+current.slug} data-cursor="Open" className="feature-link">
-      <div className="feature-img"><Image key={current.slug} src={screen(current.slug)} width={256} height={160} alt="" className={dir===1?"next":"prev"} unoptimized/></div>
-      <div className="feature-copy" aria-live="polite" aria-atomic="true">
+      <div className="feature-img"><Image key={current.slug} src={screen(current.slug)} width={1280} height={800} alt="" className={dir===1?"next":"prev"} unoptimized/></div>
+      <div className="feature-copy" aria-live={motion?"off":"polite"} aria-atomic="true">
         <div key={index}><strong>{current.name}</strong><span>{current.category}</span></div>
       </div>
       <ArrowUpRight size={22}/>
@@ -62,7 +55,15 @@ function Featured(){
 }
 
 function Lettering(){
-  return <h1 aria-label="Hassan Irfan">{["Hassan","Irfan"].map((word,side)=><span key={word} className="name-line" aria-hidden="true"><span>{[...word].map((c,i)=><b key={i} style={{"--position":side?i:5-i} as CSSProperties}><span>{c}</span></b>)}</span></span>)}</h1>
+  return (
+    <h1 aria-label="Hassan Irfan">
+      {["Hassan","Irfan"].map(word => (
+        <span key={word} className="name-line" aria-hidden="true">
+          <span>{[...word].map((letter, i) => <b key={i}>{letter}</b>)}</span>
+        </span>
+      ))}
+    </h1>
+  );
 }
 
 export function Hero() {
@@ -121,7 +122,7 @@ export function Hero() {
       <Lettering/>
       <div className="portrait" aria-hidden="true">
         <div className="person">
-          <Image src="/images/hassan-hi.webp" width={2304} height={4092} unoptimized alt="" fetchPriority="high" loading="eager"/>
+          <Image src="/images/hassan-cutout.webp" width={2304} height={1840} unoptimized alt="" fetchPriority="high" loading="eager"/>
         </div>
       </div>
     </div>
@@ -138,11 +139,4 @@ export function Hero() {
       <Featured/>
     </div>
   </section>
-}
-export function Introduction(){
-  const skip=()=>{document.body.classList.remove("entering")};
-  return <div className="intro">
-    <Particles intro/>
-    <button type="button" className="skip-intro mono" onClick={skip}>Skip intro</button>
-  </div>;
 }

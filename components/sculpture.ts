@@ -1,11 +1,10 @@
 import * as THREE from "three";
 
 export function buildSculpture(el: HTMLElement) {
-  const renderer = new THREE.WebGLRenderer({
-    antialias: true,
-    alpha: true,
-    powerPreference: "low-power",
-  });
+  const canvas = document.createElement("canvas");
+  const context = canvas.getContext("webgl2", { antialias: true, alpha: true, powerPreference: "low-power" });
+  if (!context) return null;
+  const renderer = new THREE.WebGLRenderer({ canvas, context, alpha: true });
   renderer.setPixelRatio(Math.min(1.6, window.devicePixelRatio));
   const scene = new THREE.Scene();
   const camera = new THREE.OrthographicCamera(-11, 11, 9, -9, 0.1, 100);
@@ -21,10 +20,10 @@ export function buildSculpture(el: HTMLElement) {
   const mesh = new THREE.InstancedMesh(geometry, material, blocks.length);
   mesh.frustumCulled = false;
   const dummy = new THREE.Object3D();
-  blocks.forEach((v, i) => mesh.setColorAt(i, new THREE.Color(v.x > 3 ? "#db9258" : "#d7d4cf")));
-  const key = new THREE.DirectionalLight(0xffe5c5, 3.7);
+  blocks.forEach((v, i) => mesh.setColorAt(i, new THREE.Color(v.x > 3 ? "#c8ff00" : "#eceee8")));
+  const key = new THREE.DirectionalLight(0xf8fff5, 3.7);
   key.position.set(4, 6, 7);
-  const edge = new THREE.DirectionalLight(0xe58a46, 4);
+  const edge = new THREE.DirectionalLight(0xc8ff00, 4);
   edge.position.set(-5, 1, -3);
   scene.add(mesh, key, edge, new THREE.AmbientLight(0xd1d6ef, 1.18));
   el.appendChild(renderer.domElement);
@@ -68,6 +67,7 @@ export function buildSculpture(el: HTMLElement) {
     rotation = tilt = 0;
     draw(progress);
   };
+  renderer.setSize(el.clientWidth, el.clientHeight);
   resize.observe(el);
   el.addEventListener("pointermove", move);
   el.addEventListener("pointerleave", leave);

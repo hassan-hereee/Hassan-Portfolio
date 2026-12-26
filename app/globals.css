@@ -24,6 +24,9 @@ html {
   scroll-padding-top: calc(var(--header) + 1rem);
   scrollbar-color: #c8ff00 #0a0a0a;
 }
+html {
+  scrollbar-gutter: stable;
+}
 body {
   margin: 0;
   background-color: var(--bg);

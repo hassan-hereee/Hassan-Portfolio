@@ -144,11 +144,13 @@ export function Films({home=false}:{home?:boolean}) {
   const drag = useRef<{ x: number; start: number } | null>(null);
   const move = (dir: number) => {
     const row = track.current!;
-    row.scrollBy({
-      left:
-        dir *
-        (row.children[1].getBoundingClientRect().left - row.children[0].getBoundingClientRect().left),
-    });
+    // Measure layout, independent of the poster's entrance transform.
+    const [first, second] = row.querySelectorAll("figure");
+    const step = second.offsetLeft - first.offsetLeft;
+    const end = row.scrollWidth - row.clientWidth;
+    if (dir > 0 && row.scrollLeft >= end - 1) row.scrollTo({ left: 0 });
+    else if (dir < 0 && row.scrollLeft <= 1) row.scrollTo({ left: end });
+    else row.scrollBy({ left: dir * step });
   };
   return (
     <section className="band films">

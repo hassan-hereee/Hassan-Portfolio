@@ -1,4 +1,5 @@
-import { Hero, Introduction } from "@/components/Hero";
+import { Hero } from "@/components/Hero";
+import { Introduction } from "@/components/Introduction";
 import { Manifesto } from "@/components/Manifesto";
 import { Modes, Architecture } from "@/components/Explore";
 import { Films } from "@/components/Projects";

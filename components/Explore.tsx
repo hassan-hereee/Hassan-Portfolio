@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import {
   ArrowUpRight,
   Blocks,
@@ -14,7 +14,6 @@ import {
 } from "lucide-react";
 import { motion, MotionConfig } from "motion/react";
 import Link from "next/link";
-import { useRef } from "react";
 import { Particles } from "./Particles";
 import { ModeShape } from "./ModeShape";
 import { useMotionEnabled } from "./Motion";
@@ -56,7 +55,7 @@ export function Modes() {
   const enabled=useMotionEnabled();
   const section = useRef<HTMLElement>(null);
   // Scroll automates the tab sequence while the section passes through view.
-  useScrollIndex(section, modes.length, select);
+  const pick = useScrollIndex(section, modes.length, select);
   const mode = modes[index];
   return (
     <MotionConfig reducedMotion={enabled?"user":"always"}>
@@ -71,7 +70,7 @@ export function Modes() {
               aria-controls="mode-content"
               id={"mode-" + i}
               tabIndex={i === index ? 0 : -1}
-              onClick={() => select(i)}
+              onClick={() => pick(i)}
               onKeyDown={(e) => {
                 const k = e.key,
                   next =
@@ -86,7 +85,7 @@ export function Modes() {
                             : -1;
                 if (next < 0) return;
                 e.preventDefault();
-                select(next);
+                pick(next);
                 document.getElementById("mode-" + next)?.focus();
               }}
             >
@@ -147,7 +146,7 @@ export function Architecture({ home = false }: { home?: boolean }) {
   const id = useId();
   const section = useRef<HTMLElement>(null);
   // Scroll steps through the stack layers as the band crosses the viewport.
-  useScrollIndex(section, stack.length, select, "top 65%", "bottom 55%");
+  const pick = useScrollIndex(section, stack.length, select, "top 65%", "bottom 55%");
   return (
     <section ref={section} className={home?"band wrap home-tech":"band wrap"}>
       <div className="section-top">
@@ -161,7 +160,7 @@ export function Architecture({ home = false }: { home?: boolean }) {
       <div className="duo stack">
         <div>
           {stack.map(({ title, icon: Icon, tools }, i) => (
-            <button key={title} onClick={() => select(i)} aria-pressed={i === index} aria-controls={id}>
+            <button key={title} onClick={() => pick(i)} aria-pressed={i === index} aria-controls={id}>
               <Icon />
               <span>
                 {title}
