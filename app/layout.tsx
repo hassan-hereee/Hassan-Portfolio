@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { Header, Pointer } from "@/components/Shell";
 import { Footer } from "@/components/Footer";
+import { ProjectSelection } from "@/components/ProjectSelection";
 import { Smooth } from "@/components/Smooth";
 import { site, socials } from "@/lib/site";
 import "./globals.css";
@@ -45,16 +46,20 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       className={[body.variable, display.variable, mono.variable].join(" ")}
       data-scroll-behavior="smooth"
     >
       <body id="top">
+        <script dangerouslySetInnerHTML={{ __html: `try{if(localStorage.getItem("portfolio:motion")==="off")document.documentElement.dataset.motion="off"}catch{}` }} />
         <script type="application/ld+json">{JSON.stringify(person).replace(/</g, "\\u003c")}</script>
         <a className="skip" href="#main">
           Skip to content
         </a>
         <Header />
-        <main id="main">{children}</main>
+        <ProjectSelection>
+          <main id="main">{children}</main>
+        </ProjectSelection>
         <Footer />
         <Pointer />
         <Smooth />

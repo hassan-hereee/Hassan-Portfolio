@@ -13,20 +13,27 @@ import { useMotionEnabled } from "./Motion";
 export function Smooth() {
   const motion = useMotionEnabled();
   useEffect(() => {
-    if (!motion) return;
+    if (!motion || matchMedia("(prefers-reduced-motion: reduce)").matches ||
+        document.documentElement.dataset.motion === "off") return;
     gsap.registerPlugin(ScrollTrigger);
     const lenis = new Lenis({
-      duration: 1.05,
+      duration: .94,
       easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      touchMultiplier: 1.6,
+      prevent: node => node.hasAttribute("data-lenis-prevent"),
     });
+    // Keep the wheel interpolation and scroll-linked artwork on one clock.
+    const tick = (seconds: number) => lenis.raf(seconds * 1000);
+    const lock = () => {
+      if (document.querySelector("dialog[open]")) lenis.stop();
+      else lenis.start();
+    };
+    document.addEventListener("toggle", lock, true);
+    lock();
     lenis.on("scroll", ScrollTrigger.update);
-    let frame = requestAnimationFrame(function raf(time: number) {
-      lenis.raf(time);
-      frame = requestAnimationFrame(raf);
-    });
+    gsap.ticker.add(tick);
     return () => {
-      cancelAnimationFrame(frame);
+      document.removeEventListener("toggle", lock, true);
+      gsap.ticker.remove(tick);
       lenis.destroy();
     };
   }, [motion]);

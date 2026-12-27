@@ -30,7 +30,8 @@ export function Manifesto(){
           .fromTo(".reading-line i",{scaleX:0},{scaleX:1,ease:"none",duration:1.5},0);
       },section);
       release=()=>context.revert();
-      if(innerWidth<768 || (navigator.hardwareConcurrency||4)<4 || !window.WebGL2RenderingContext)return;
+      if((navigator.hardwareConcurrency||4)<4 || !window.WebGL2RenderingContext ||
+        !HTMLCanvasElement.prototype.transferControlToOffscreen)return;
       const artModule=await import("./sculpture").catch(()=>null);
       if(disposed || !artModule)return;
       const art=artModule.buildSculpture(host);

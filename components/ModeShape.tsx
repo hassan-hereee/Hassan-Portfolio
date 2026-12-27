@@ -70,7 +70,7 @@ export function ModeShape({mode}:{mode:number}){
       if(!visible||document.hidden)return;
       if(canAnimate)schedule();
       const delta=Math.min(80,now-last);
-      if(delta<31&&canAnimate)return;
+      if(delta<13&&canAnimate)return;
       last=now;
       if(canAnimate)t+=delta*.00062;
       const m=selected.current;
@@ -83,6 +83,7 @@ export function ModeShape({mode}:{mode:number}){
       const pitch=m===0?.54:m===3?.22*cos(.8*t):.05;
       spin+=(yaw-spin)*strength;tilt+=(pitch-tilt)*strength;
       const ry=spin+dx, rx=tilt+dy;
+      const cy=cos(ry),sy=sin(ry),cx=cos(rx),sx=sin(rx);
       c.strokeStyle=color;c.fillStyle=color;
       c.lineWidth=Math.max(1,el.width*.0016);
       c.lineJoin="round";
@@ -94,10 +95,10 @@ export function ModeShape({mode}:{mode:number}){
           const idx=(i*points+j)*3;
           for(let k=0;k<3;k++)model[idx+k]+=(target[k]-model[idx+k])*strength;
           const x=model[idx],y=model[idx+1],z=model[idx+2];
-          const wx=x*cos(ry)-z*sin(ry);
-          const wz=x*sin(ry)+z*cos(ry);
-          const wy=y*cos(rx)+wz*sin(rx);
-          const depth=wz*cos(rx)-y*sin(rx);
+          const wx=x*cy-z*sy;
+          const wz=x*sy+z*cy;
+          const wy=y*cx+wz*sx;
+          const depth=wz*cx-y*sx;
           const scale=size*4.5/(4.5-depth);
           const px=wx*scale+el.width*.5,py=wy*scale+el.height*.5;
           c.lineTo(px,py);

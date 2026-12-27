@@ -11,62 +11,10 @@ import {
   ChevronRight,
   Play,
   Pause,
+  ZoomIn,
 } from "lucide-react";
 import { projects, screen, type Project } from "@/data/projects";
 import { useMotionEnabled } from "./Motion";
-
-export function ProjectIndex({ home = false }: { home?: boolean }) {
-  const [index, select] = useState(0);
-  const selected = projects[index];
-  return (
-    <section className={"wrap project-index" + (home ? " band" : "")} aria-label="Project index">
-      {home && (
-        <div className="section-top">
-          <h2 className="title">Selected work</h2>
-          <Link className="text-link" href="/projects">
-            All projects <ArrowUpRight size={18} />
-          </Link>
-        </div>
-      )}
-      <div className="showcase">
-        <div className="project-rows">
-          {projects.map((project, i) => (
-            <Link
-              key={project.slug}
-              data-cursor="Case study"
-              href={"/projects/" + project.slug}
-              className={index === i ? "chosen" : ""}
-              onPointerEnter={() => select(i)}
-              onFocus={() => select(i)}
-            >
-              <span className="mono">0{i + 1}</span>
-              <span>
-                {project.name}
-                <small>{project.category}</small>
-              </span>
-              <ArrowUpRight />
-            </Link>
-          ))}
-        </div>
-        <Link
-          href={"/projects/" + selected.slug}
-          data-cursor="Case study"
-          className={"stage " + selected.slug}
-          aria-label={"Open " + selected.name + " case study"}
-        >
-          <Image
-            width={1280}
-            height={800}
-            src={screen(selected.slug)}
-            unoptimized
-            key={index}
-            alt={selected.screens[0]}
-          />
-        </Link>
-      </div>
-    </section>
-  );
-}
 
 function Clip({ project, home }: { project: Project;home:boolean }) {
   const ref = useRef<HTMLVideoElement>(null);
@@ -192,9 +140,29 @@ export function Films({home=false}:{home?:boolean}) {
 
 export function Walkthrough({ project }: { project: Project }) {
   const [i, select] = useState(0);
+  const start = useRef<[number, number] | null>(null);
+  const change = (direction: number) => select(current =>
+    (current + direction + project.screens.length) % project.screens.length,
+  );
   return (
-    <figure className="walkthrough">
-      <div className={"stage " + project.slug}>
+    <figure className="walkthrough" onKeyDown={event => {
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      event.preventDefault();
+      change(event.key === "ArrowLeft" ? -1 : 1);
+    }}>
+      <div className={"stage " + project.slug}
+        onTouchStart={event => {
+          const finger = event.touches[0];
+          start.current = event.touches.length === 1 ? [finger.clientX, finger.clientY] : null;
+        }}
+        onTouchEnd={event => {
+          if (!start.current) return;
+          const [x, y] = start.current;
+          start.current = null;
+          const finger = event.changedTouches[0];
+          const delta = x - finger.clientX;
+          if (Math.abs(delta) > Math.max(52, Math.abs(y - finger.clientY))) change(Math.sign(delta));
+        }}>
         <Image
           unoptimized
           src={screen(project.slug, i)}
@@ -207,13 +175,13 @@ export function Walkthrough({ project }: { project: Project }) {
       </div>
       <figcaption>
         <span aria-live="polite">
-          <span className="mono">0{i + 1} / 03</span> {project.screens[i]}
+          <span className="mono">0{i + 1} / 0{project.screens.length}</span> {project.screens[i]}
         </span>
         <div className="flex gap-2">
-          <button className="icon-btn" aria-label="Previous screen" onClick={() => select((i + 2) % 3)}>
+          <button className="icon-btn" aria-label="Previous screen" onClick={() => change(-1)}>
             <ChevronLeft />
           </button>
-          <button className="icon-btn" aria-label="Next screen" onClick={() => select((i + 1) % 3)}>
+          <button className="icon-btn" aria-label="Next screen" onClick={() => change(1)}>
             <ChevronRight />
           </button>
         </div>
@@ -224,14 +192,16 @@ export function Walkthrough({ project }: { project: Project }) {
 
 export function Compare() {
   const [value, set] = useState(48);
+  const [zoom, magnify] = useState(false);
+  const clipPath = `inset(0 ${100 - value}% 0 0)`;
   return (
     <section className="compare">
       <h2>Trace the difference</h2>
       <p>
-        Drag across this 100 × 100 pixel test mark. I ran the PNG through CrushSVG’s line art mode at
-        standard quality. Look at the curve on the dot and the angle of the stems.
+        I traced this 100 × 100 PNG in CrushSVG’s line art mode at standard quality.
+        Drag across the mark or magnify the dot to compare the two edges.
       </p>
-      <div className="compare-art">
+      <div className="compare-art" data-zoom={zoom}>
         <Image
           unoptimized
           width={100}
@@ -239,14 +209,10 @@ export function Compare() {
           src="/projects/traced.svg"
           alt="Vector trace of the HI monogram"
         />
-        <Image
-          unoptimized
-          width={100}
-          height={100}
-          src="/projects/source.png"
-          style={{ clipPath: "inset(0 " + (100 - value) + "% 0 0)" }}
-          alt="Original low-resolution PNG"
-        />
+        <div className="raster-mask" style={zoom ? { clipPath } : undefined}>
+          <Image unoptimized width={100} height={100} src="/projects/source.png"
+            style={zoom ? undefined : { clipPath }} alt="Original low-resolution PNG" />
+        </div>
         <span style={{ left: value + "%" }} />
         <input
           type="range"
@@ -254,14 +220,20 @@ export function Compare() {
           max="100"
           value={value}
           aria-label="Raster percentage"
+          aria-valuetext={`${value}% raster, ${100 - value}% vector`}
           onChange={(e) => set(+e.target.value)}
         />
         <div className="mono">Raster</div>
         <div className="mono">Vector</div>
       </div>
-      <a className="text-link" href="/projects/traced.svg" download>
-        Download the SVG <ArrowUpRight size={17} />
-      </a>
+      <div className="compare-tools">
+        <button className="magnify" aria-pressed={zoom} onClick={() => magnify(current => !current)}>
+          <ZoomIn size={18} /> Magnify 4×
+        </button>
+        <a className="text-link" href="/projects/traced.svg" download>
+          Download the SVG <ArrowUpRight size={17} />
+        </a>
+      </div>
     </section>
   );
 }

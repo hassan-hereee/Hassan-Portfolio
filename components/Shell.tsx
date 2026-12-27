@@ -2,17 +2,18 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowUpRight, Menu, X, Check, Copy, ArrowUp } from "lucide-react";
+import { ArrowUpRight, Check, Copy, ArrowUp } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { email, navigation } from "@/lib/site";
-import { Mark } from "./Identity";
-import { MotionSwitch } from "./Motion";
+import { TraceMark } from "./Identity";
+import { MotionSwitch, useMotionEnabled } from "./Motion";
 
 export function Header() {
   const path = usePathname();
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
   const header = useRef<HTMLElement>(null);
+  const motion = useMotionEnabled();
   useEffect(() => {
     const html = document.documentElement;
     html.classList.remove("navigating");
@@ -40,11 +41,26 @@ export function Header() {
     };
   }, [path]);
   useEffect(() => {
-    const scroll = () => header.current?.classList.toggle("scrolled", window.scrollY > 24);
+    const scroll = () => {
+      const mast = header.current;
+      if (!mast) return;
+      mast.classList.toggle("scrolled", window.scrollY > 24);
+      if (motion) {
+        const distance = document.documentElement.scrollHeight - innerHeight;
+        mast.style.setProperty("--read", String(distance > 0 ? Math.min(1, Math.max(0, scrollY / distance)) : 0));
+      } else {
+        mast.style.removeProperty("--read");
+      }
+    };
     scroll();
     window.addEventListener("scroll", scroll, { passive: true });
-    return () => window.removeEventListener("scroll", scroll);
-  }, []);
+    const size = new ResizeObserver(scroll);
+    size.observe(document.body);
+    return () => {
+      size.disconnect();
+      window.removeEventListener("scroll", scroll);
+    };
+  }, [path, motion]);
   return (
     <header
       className={path === "/" ? "mast front" : "mast"}
@@ -61,7 +77,7 @@ export function Header() {
     >
       <div className="wrap flex items-center justify-between">
         <Link className="logo" href="/" onClick={() => setOpen(false)} aria-label="Hassan Irfan home">
-          <Mark />
+          <TraceMark />
         </Link>
         <button
           ref={trigger}
@@ -71,7 +87,9 @@ export function Header() {
           aria-controls="navigation"
           onClick={() => setOpen(!open)}
         >
-          {open ? <X /> : <Menu />}
+          <svg viewBox="0 0 28 28" width="28" height="28" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+            <path d="M1 10H27" /><path d="M1 18H27" />
+          </svg>
         </button>
         <nav className={open ? "nav open" : "nav"} id="navigation" aria-label="Main navigation">
           {navigation.map(([title, url], index) => (
@@ -84,7 +102,7 @@ export function Header() {
               }
               onClick={() => setOpen(false)}
             >
-              {title}
+              {title} <ArrowUpRight className="nav-arrow" aria-hidden="true" />
             </Link>
           ))}
         </nav>
@@ -139,10 +157,11 @@ export function BackToTop() {
 
 export function Pointer() {
   const target = useRef<HTMLDivElement>(null);
+  const motion = useMotionEnabled();
   useEffect(() => {
     const el = target.current;
     if (
-      !el ||
+      !el || !motion ||
       !matchMedia("(pointer:fine) and (hover:hover) and (prefers-reduced-motion:no-preference)").matches
     )
       return;
@@ -183,10 +202,10 @@ export function Pointer() {
     document.addEventListener("pointermove", move, { passive: true });
     document.addEventListener("pointerleave", hide);
     return () => {
-      release();
+      hide();
       document.removeEventListener("pointermove", move);
       document.removeEventListener("pointerleave", hide);
     };
-  }, []);
+  }, [motion]);
   return <div ref={target} hidden className="cursor" aria-hidden="true" />;
 }

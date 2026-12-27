@@ -5,6 +5,25 @@
 .motion-track{position:absolute;inset:0;width:100%;height:100%;color:var(--acid);animation:motion-rotate 30s linear infinite}
 @keyframes motion-rotate{to{transform:rotate(360deg)}}
 .motion-switch:hover{background:#c8ff001c}
+/* The two files are the same pair used by the interactive CrushSVG demo. */
+.trace-mark,.trace-source{display:block;position:relative}
+.trace-source{
+  position:absolute;inset:0;width:100%;height:100%;opacity:0;
+  background:white;filter:invert(1);pointer-events:none;
+}
+.trace-source image:last-child{image-rendering:pixelated}
+.trace-mark:after{
+  content:"";position:absolute;width:2px;inset:-4px auto -4px 0;
+  opacity:0;background:var(--acid);pointer-events:none;
+}
+@media(hover:hover){
+  .logo:hover .trace-source{animation:trace-show .94s ease both}
+  .logo:hover .trace-source image:last-child{animation:trace-cut .8s var(--ease) both}
+  .logo:hover .trace-mark:after{animation:scan-mark .8s var(--ease) both}
+}
+@keyframes trace-show{0%,76%{opacity:1}}
+@keyframes trace-cut{0%,14%{clip-path:inset(0)}to{clip-path:inset(0 0 0 100%)}}
+@keyframes scan-mark{0%,14%{opacity:0;left:0}19%,74%{opacity:1}to{opacity:0;left:100%}}
 .mast.front .wrap,.hero-content{width:calc(100% - 8vw);max-width:2200px}
 .mast.front .talk{border-radius:100px;padding:0 22px;border-color:#ffffff57;gap:18px}
 .mast.front .talk:hover{border-color:var(--acid);color:var(--acid)}
@@ -65,11 +84,14 @@ html:has(.intro[open]){overflow:hidden}
 .skip-intro:hover,.skip-intro:focus-visible{border-color:var(--acid);color:var(--acid)}
 .skip-intro:focus-visible{outline-offset:-2px}
 .intro[open] + .hero .person{animation:develop .62s 1.54s var(--ease) both}
-.intro[open] + .hero .hero-content{animation:rise .54s 1.62s var(--ease) both}
+.intro[open] + .hero .waves{animation:reveal-waves .66s 1.5s var(--ease) both}
+.intro[open] + .hero .hero-copy{animation:rise .55s 1.61s var(--ease) both}
+.intro[open] + .hero .feature{animation:rise .5s 1.66s var(--ease) both}
+.intro[open] + .hero .scroll-hint{animation:rise .46s 1.7s var(--ease) both}
 .intro[open]:not([data-playing]),
 .intro[open]:not([data-playing]) :is(.intro-name,.intro-word,svg,.intro-progress),
 .intro[open]:not([data-playing]):after,
-.intro[open]:not([data-playing]) + .hero :is(.person,.hero-content){animation-play-state:paused}
+.intro[open]:not([data-playing]) + .hero :is(.person,.waves,.hero-copy,.feature,.scroll-hint){animation-play-state:paused}
 @keyframes form-word{
   from{transform:translate3d(var(--x),var(--y),0) scale(1.15);opacity:.16}
   35%{opacity:1}
@@ -86,7 +108,8 @@ html:has(.intro[open]){overflow:hidden}
   0%,75%{opacity:.999;animation-timing-function:cubic-bezier(.45,0,.3,1)}
   to{opacity:0}
 }
-@keyframes develop{from{transform:translateY(3.5%) scale(.97)}}
+@keyframes develop{from{transform:translateY(6%) scale(.95)}}
+@keyframes reveal-waves{from{opacity:0;scale:.93 .64}}
 .hero{
   --progress:0;
   --dx:0;
@@ -183,6 +206,13 @@ html:has(.intro[open]){overflow:hidden}
 .location svg{color:var(--acid)}
 .location span{width:1px;height:12px;background:#787774;margin-inline:3px}
 .location time{color:var(--steel);font-variant-numeric:tabular-nums;min-width:10ch}
+.location>svg{width:18px;height:18px}
+.replay-intro{
+  width:44px;height:44px;margin:-13px -12px -13px -20px;display:grid;
+  place-items:center;border-radius:50%;color:var(--steel);
+}
+.location .replay-intro svg{color:inherit;transition:transform .7s var(--ease)}
+.replay-intro:hover svg{transform:rotate(-300deg)}
 .role{font-size:clamp(31px,3.45vw,74px);color:var(--ink);line-height:1.015;letter-spacing:-.057em;font-weight:540;margin:20px 0 0}
 .role em{color:var(--acid);font-style:normal}
 .actions{display:flex;gap:clamp(20px,2vw,48px);align-items:center;margin-top:clamp(23px,3.5svh,50px)}
@@ -210,15 +240,24 @@ html:has(.intro[open]){overflow:hidden}
 .feature-controls .counter{margin-right:12px;color:var(--acid);letter-spacing:.01em}
 .feature-controls button{display:grid;width:44px;height:44px;place-items:center}
 .feature-controls svg{width:18px}
-.feature-link{gap:16px;padding-top:18px}
-.feature-img{width:34%;aspect-ratio:1.6;overflow:hidden;background:#202020;border-radius:4px}
+.feature-body{display:flex;align-items:center;justify-content:space-between;gap:6px;padding-top:18px}
+.feature-link{gap:clamp(10px,1.1vw,20px);flex:1;min-width:0}
+.feature-img{width:37%;flex-shrink:0;aspect-ratio:1.6;overflow:hidden;background:#202020;border-radius:4px}
+.feature-preview{
+  display:grid;place-items:center;width:44px;height:44px;flex-shrink:0;border:1px solid #ffffff46;
+  color:var(--acid);border-radius:50%;transition:color .3s,background .3s,border-color .3s;
+}
+.feature-preview:hover{background:var(--acid);color:var(--bg);border-color:var(--acid)}
+.feature-preview:hover svg{transform:scale(1.15)}
+.feature-controls button:first-of-type:hover svg{transform:translateX(-3px)}
+.feature-controls button:last-of-type:hover svg{transform:translateX(3px)}
 .feature-img img{width:100%;height:100%;object-fit:cover;animation:preview .6s var(--ease)}
 .feature-img .prev{animation-name:preview-back}
 @keyframes preview{from{transform:translateX(40%) scale(1.15);opacity:0}}
 @keyframes preview-back{from{transform:translateX(-40%) scale(1.15);opacity:0}}
 .feature-copy{flex:1}
 .feature-copy>div{animation:rise .5s var(--ease)}
-.feature-copy strong{font-size:clamp(21px,1.7vw,34px);letter-spacing:-.05em;font-weight:550;line-height:1.25;display:block}
+.feature-copy strong{font-size:clamp(20px,1.7vw,34px);letter-spacing:-.05em;font-weight:550;line-height:1.25;display:flex;align-items:center;gap:6px}
 .feature-copy span{display:block;font-size:clamp(12px,.93vw,18px);color:#bcbab6;letter-spacing:-.02em;margin-top:4px;line-height:1.25}
 .feature-link>svg{color:var(--acid)}
 @media(hover:hover){
@@ -301,8 +340,9 @@ html:has(.intro[open]){overflow:hidden}
   .hero .cta,.hero .text-link{font-size:clamp(13px,3.56vw,17px);gap:6px}
   .hero .cta{padding-inline:5vw}
   .feature{width:min(100%,420px)}
-  .feature-link{padding-top:12px;gap:17px}
-  .feature-img{width:27%}
+  .feature-body{padding-top:12px}
+  .feature-link{gap:14px}
+  .feature-img{width:30%}
   .feature-top{padding-bottom:5px}
   .feature-copy strong{font-size:20px}
   .scroll-hint{display:none}
@@ -312,7 +352,9 @@ html:has(.intro[open]){overflow:hidden}
   .hero .actions{gap:13px}
   .role{font-size:6vw}
 }
-@media(prefers-reduced-motion:reduce),(scripting:none){.motion-switch{display:none}}
+@media(prefers-reduced-motion:reduce),(scripting:none){.motion-switch,.replay-intro{display:none}}
+@media(scripting:none){.feature-preview{display:none}}
+html[data-motion=off] .replay-intro{display:none}
 html[data-motion=off] {scroll-behavior:auto}
 html[data-motion=off] *,html[data-motion=off] *:before,html[data-motion=off] *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 html[data-motion=off] :is(.cursor,.particles,.intro){display:none}

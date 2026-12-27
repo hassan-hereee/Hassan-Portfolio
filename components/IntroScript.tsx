@@ -46,6 +46,31 @@ const boot = `(() => {
   } else requestAnimationFrame(() => requestAnimationFrame(play));
 })();`;
 
+// Replays happen after hydration, including when Home was reached by a
+// client-side navigation and the parser-only script never ran.
+export function replayIntro() {
+  const intro = document.querySelector<HTMLDialogElement>(".intro");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  if (!intro || intro.open || reduced.matches || document.documentElement.dataset.motion === "off") return;
+  const listeners = new AbortController();
+  const options = { signal: listeners.signal };
+  const finish = () => intro.close();
+  const fallback = window.setTimeout(finish, 3100);
+  intro.addEventListener("close", () => {
+    clearTimeout(fallback);
+    listeners.abort();
+  }, { once: true });
+  intro.addEventListener("animationend", event => {
+    if (event.target === intro && event.animationName === "intro-exit") finish();
+  }, options);
+  reduced.addEventListener("change", finish, options);
+  window.addEventListener("pagehide", finish, options);
+  window.addEventListener("hashchange", finish, options);
+  window.scrollTo({ top: 0, behavior: "instant" });
+  intro.dataset.playing = "";
+  intro.showModal();
+}
+
 export function IntroScript() {
   return (
     <script

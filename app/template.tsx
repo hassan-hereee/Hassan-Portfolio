@@ -1,3 +1,9 @@
+import { ViewTransition } from "react";
+
 export default function Template({ children }: { children: React.ReactNode }) {
-  return <div className="route">{children}</div>;
+  return (
+    <ViewTransition enter="page-in" exit="page-out" default="none">
+      <div className="route">{children}</div>
+    </ViewTransition>
+  );
 }

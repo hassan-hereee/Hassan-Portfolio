@@ -15,6 +15,7 @@ export function useScrollIndex(
   setIndex: (i: number) => void,
   start = "top 62%",
   end = "bottom 58%",
+  manual = setIndex,
 ) {
   const motion = useMotionEnabled();
   const pickedAt = useRef<number | null>(null);
@@ -27,6 +28,7 @@ export function useScrollIndex(
       start,
       end,
       onUpdate(self) {
+        if (document.querySelector("dialog[open]")) return;
         if (pickedAt.current !== null) {
           if (Math.abs(window.scrollY - pickedAt.current) < Math.max(72, innerHeight * .14)) return;
           pickedAt.current = null;
@@ -40,6 +42,6 @@ export function useScrollIndex(
   }, [motion, count, start, end, ref, setIndex]);
   return (index: number) => {
     pickedAt.current = window.scrollY;
-    setIndex(index);
+    manual(index);
   };
 }
