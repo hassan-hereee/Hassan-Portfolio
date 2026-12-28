@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { playbooks, type Market } from "@/data/trading";
 import { Explorer, Risk } from "@/components/Trading";
 import { meta } from "@/lib/site";
+import { PageTitle } from "@/components/PageTitle";
 
 type Props = { params: Promise<{ market: string }> };
 export function generateStaticParams() {
@@ -30,7 +31,7 @@ export default async function PlaybookPage({ params }: Props) {
           <ArrowLeft size={18} />
           Trading playbook
         </Link>
-        <h1 className="display">{book.name}</h1>
+        <PageTitle title={book.name} form="candles" />
         <p>{book.title}</p>
         <div className="disclaimer">
           Personal playbook · Educational illustrations only. No investment advice or trading signals.

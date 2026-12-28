@@ -106,6 +106,9 @@
 .sculpture canvas {
   position: absolute;
   inset: 0;
+  width: 100%;
+  height: 100%;
+  animation: emerge .45s var(--ease);
 }
 .modes {
   --mode: var(--acid);
@@ -506,7 +509,9 @@
   color: var(--acid);
 }
 .compare,
-.puzzle-diagram {
+.puzzle-diagram,
+.session-demo,
+.loan-demo {
   margin: 3.7vw 0;
   padding-block: 40px;
   border-block: 1px solid var(--line);
@@ -525,9 +530,79 @@
   height: auto;
   margin: auto;
 }
-.compare-art img:nth-child(2) {
+.raster-mask {
+  position: absolute;
+  inset: 0;
+}
+.raster-mask img {
   image-rendering: pixelated;
 }
+.compare-art img {
+  transition: transform .55s var(--ease);
+}
+/* The dot in the supplied 100 × 100 mark is centered at (84, 63). */
+.compare-art[data-zoom="true"] img {
+  transform: scale(4) translate(-34%, -13%);
+}
+.compare-tools, .demo-options, .session-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  margin-top: 20px;
+}
+.compare-tools { justify-content: space-between; }
+.magnify, .demo-action, .demo-reset, .demo-options button {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 44px;
+}
+.demo-options button, .magnify {
+  border-bottom: 1px solid var(--line);
+}
+.demo-options button[aria-pressed=true], .magnify[aria-pressed=true] {
+  color: var(--acid);
+  border-color: currentColor;
+}
+.demo-action { color: var(--acid); }
+.demo-reset { color: var(--muted); }
+.session-board, .loan-control {
+  padding: clamp(16px, 2.4vw, 36px);
+  margin-top: 24px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+.mini-sudoku {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  max-width: 320px;
+  margin: auto;
+  border: 1px solid var(--muted);
+}
+.mini-sudoku span {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border: 1px solid var(--line);
+  font: 400 clamp(20px, 2vw, 36px)/1 var(--plex);
+}
+.mini-sudoku span:nth-child(4n + 2) { border-right-color: var(--muted); }
+.mini-sudoku span:nth-child(n + 5):nth-child(-n + 8) { border-bottom-color: var(--muted); }
+.mini-sudoku [data-hint] { background: #c8ff000d; color: var(--acid); }
+.mini-sudoku [data-hint=shown] b, .loan-control output span {
+  display: inline-block;
+  animation: unfold .35s var(--ease);
+}
+.session-actions output { margin-right: auto; }
+.loan-control output {
+  display: block;
+  font: 400 clamp(42px, 5.6vw, 96px)/1.2 var(--anton);
+  margin-block: 16px;
+}
+.loan-control input { width: 100%; min-height: 44px; accent-color: var(--acid); }
+.range-ends { display: flex; justify-content: space-between; color: var(--muted); }
+.loan-control :is(.demo-action, .demo-reset) { margin-top: 16px; }
 .compare-art input {
   position: absolute;
   inset: 0;

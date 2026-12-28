@@ -18,7 +18,7 @@ export function Footer() {
                 Let’s talk <ArrowUpRight aria-hidden="true" />
               </Link>
             </h2>
-            <p>Have a product in mind or an engineering role to discuss?</p>
+            <p>Have a project in mind or a role on your team?</p>
             <div className="email-row">
               <a href={"mailto:" + email}>{email}</a>
               <CopyEmail />

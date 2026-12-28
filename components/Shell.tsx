@@ -2,17 +2,18 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowUpRight, Menu, X, Check, Copy, ArrowUp } from "lucide-react";
+import { ArrowUpRight, Check, Copy, ArrowUp } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { email, navigation } from "@/lib/site";
-import { Mark } from "./Identity";
-import { MotionSwitch } from "./Motion";
+import { TraceMark, World } from "./Identity";
+import { MotionSwitch, useMotionEnabled } from "./Motion";
 
 export function Header() {
   const path = usePathname();
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
   const header = useRef<HTMLElement>(null);
+  const motion = useMotionEnabled();
   useEffect(() => {
     const html = document.documentElement;
     html.classList.remove("navigating");
@@ -40,14 +41,29 @@ export function Header() {
     };
   }, [path]);
   useEffect(() => {
-    const scroll = () => header.current?.classList.toggle("scrolled", window.scrollY > 24);
+    const scroll = () => {
+      const mast = header.current;
+      if (!mast) return;
+      mast.classList.toggle("scrolled", window.scrollY > 24);
+      if (motion) {
+        const distance = document.documentElement.scrollHeight - innerHeight;
+        mast.style.setProperty("--read", String(distance > 0 ? Math.min(1, Math.max(0, scrollY / distance)) : 0));
+      } else {
+        mast.style.removeProperty("--read");
+      }
+    };
     scroll();
     window.addEventListener("scroll", scroll, { passive: true });
-    return () => window.removeEventListener("scroll", scroll);
-  }, []);
+    const size = new ResizeObserver(scroll);
+    size.observe(document.body);
+    return () => {
+      size.disconnect();
+      window.removeEventListener("scroll", scroll);
+    };
+  }, [path, motion]);
   return (
     <header
-      className={path === "/" ? "mast front" : "mast"}
+      className="mast front"
       ref={header}
       onKeyDown={(e) => {
         if (e.key === "Escape" && open) {
@@ -61,7 +77,7 @@ export function Header() {
     >
       <div className="wrap flex items-center justify-between">
         <Link className="logo" href="/" onClick={() => setOpen(false)} aria-label="Hassan Irfan home">
-          <Mark />
+          <TraceMark />
         </Link>
         <button
           ref={trigger}
@@ -71,7 +87,9 @@ export function Header() {
           aria-controls="navigation"
           onClick={() => setOpen(!open)}
         >
-          {open ? <X /> : <Menu />}
+          <svg viewBox="0 0 28 28" width="28" height="28" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+            <path d="M1 10H27" /><path d="M1 18H27" />
+          </svg>
         </button>
         <nav className={open ? "nav open" : "nav"} id="navigation" aria-label="Main navigation">
           {navigation.map(([title, url], index) => (
@@ -84,7 +102,7 @@ export function Header() {
               }
               onClick={() => setOpen(false)}
             >
-              {title}
+              {title} <ArrowUpRight className="nav-arrow" aria-hidden="true" />
             </Link>
           ))}
         </nav>
@@ -99,6 +117,26 @@ export function Header() {
         </Link>
       </div>
     </header>
+  );
+}
+
+export function LocalTime({ children }: { children?: React.ReactNode }) {
+  const [time, setTime] = useState("");
+  const motion = useMotionEnabled();
+  useEffect(() => {
+    const format = new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Asia/Karachi", hour: "2-digit", minute: "2-digit", second: motion ? "2-digit" : undefined,
+    });
+    const tick = () => setTime(format.format(new Date()));
+    tick();
+    const timer = setInterval(tick, motion ? 1000 : 30000);
+    return () => clearInterval(timer);
+  }, [motion]);
+  return (
+    <div className="location mono">
+      <World /> Lahore, Pakistan <span /> <time>{time || "UTC +05:00"}</time>
+      {children}
+    </div>
   );
 }
 
@@ -139,54 +177,38 @@ export function BackToTop() {
 
 export function Pointer() {
   const target = useRef<HTMLDivElement>(null);
+  const motion = useMotionEnabled();
+  const path = usePathname();
   useEffect(() => {
     const el = target.current;
-    if (
-      !el ||
-      !matchMedia("(pointer:fine) and (hover:hover) and (prefers-reduced-motion:no-preference)").matches
-    )
-      return;
-    let magnet: HTMLElement | null = null;
-    function release() {
-      if (magnet) magnet.style.translate = "";
-      magnet = null;
-    }
-    function hide() {
-      el!.hidden = true;
-      release();
-    }
-    function move(e: PointerEvent) {
-      const node = e.target;
-      if (
-        !(node instanceof HTMLElement || node instanceof SVGElement) ||
-        node.closest("input, textarea, video, select, [contenteditable]")
-      )
-        return hide();
-      const action = node.closest<HTMLElement>("[data-cursor],a,button,summary");
-      if (magnet !== action) release();
-      if (action?.matches(".cta,.talk,.copy button")) {
-        magnet = action;
-        const box = action.getBoundingClientRect();
-        magnet.style.translate =
-          (e.clientX - box.left - box.width / 2) * 0.065 +
-          "px " +
-          (e.clientY - box.top - box.height / 2) * 0.1 +
-          "px";
-      }
-      el!.hidden = false;
-      el!.style.transform = "translate3d(" + e.clientX + "px," + e.clientY + "px,0)";
-      const state =
-        action?.dataset.cursor ?? (action?.getAttribute("target") === "_blank" ? "External" : "");
-      if (el!.textContent !== state) el!.textContent = state;
-      el!.classList.toggle("pointing", !!action);
-    }
-    document.addEventListener("pointermove", move, { passive: true });
-    document.addEventListener("pointerleave", hide);
-    return () => {
-      release();
-      document.removeEventListener("pointermove", move);
-      document.removeEventListener("pointerleave", hide);
+    if (!el || !motion || !matchMedia("(any-pointer: fine)").matches) return;
+    // Only the small action label lives in the DOM. Never shift the hit target.
+    const hide = () => { if (el.textContent) el.textContent = ""; };
+    const move = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse" || !(e.target instanceof Element)) return hide();
+      const action = e.target.closest<HTMLElement>("[data-cursor],a,button,video,input,dialog");
+      const label = action?.dataset.cursor ?? (action?.getAttribute("target") === "_blank" ? "External" : "");
+      if (!label) return hide();
+      const x = e.clientX > innerWidth - 150 ? `calc(${e.clientX - 16}px - 100%)` : `${e.clientX + 16}px`;
+      const y = e.clientY > innerHeight - 60 ? e.clientY - 50 : e.clientY + 16;
+      if (el.textContent !== label) el.textContent = label;
+      el.style.transform = `translate3d(${x},${y}px,0)`;
     };
-  }, []);
-  return <div ref={target} hidden className="cursor" aria-hidden="true" />;
+    document.addEventListener("pointermove", move, { passive: true });
+    document.addEventListener("pointerover", move, { passive: true });
+    document.addEventListener("pointerdown", hide);
+    document.addEventListener("pointerleave", hide);
+    document.addEventListener("toggle", hide, true);
+    window.addEventListener("blur", hide);
+    return () => {
+      hide();
+      document.removeEventListener("pointermove", move);
+      document.removeEventListener("pointerover", move);
+      document.removeEventListener("pointerdown", hide);
+      document.removeEventListener("pointerleave", hide);
+      document.removeEventListener("toggle", hide, true);
+      window.removeEventListener("blur", hide);
+    };
+  }, [motion, path]);
+  return <div ref={target} className="cursor" aria-hidden="true" />;
 }

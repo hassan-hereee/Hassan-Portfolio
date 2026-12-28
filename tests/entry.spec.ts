@@ -139,3 +139,73 @@ test("featured work expands for keyboard visitors and holds the selected project
   }));
   await expect(project).toHaveAttribute("href", "/projects/crushsvg");
 });
+
+test("the full entry assembles both words, then reveals the centered portrait and moving waves", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  const intro = page.getByRole("dialog", { name: "Hassan Irfan" });
+  await expect(intro).toBeVisible({ timeout: 1200 });
+  await expect(intro.locator(".intro-word")).toHaveCount(2);
+  await expect.poll(() => intro.evaluate(el =>
+    el.getAnimations({ subtree: true }).filter(a => a.playState === "running").length,
+  )).toBeGreaterThan(3);
+  await expectUnlocked(page);
+  await expect.poll(() => page.locator(".waves").first().evaluate(el =>
+    el.getAnimations({ subtree: true }).some(a => a.playState === "running"),
+  )).toBe(true);
+  for (const [width, height] of [[1440, 900], [1920, 1080], [768, 1024], [390, 844], [320, 640]]) {
+    await page.setViewportSize({ width, height });
+    const portrait = await page.locator(".portrait").boundingBox();
+    // Use the actual space between the gutters; a desktop scrollbar can
+    // occupy a significant fraction of a 320px viewport.
+    const hero = await page.locator(".hero").boundingBox();
+    const center = portrait!.x + portrait!.width / 2;
+    expect(Math.abs(center - hero!.width / 2), `portrait at ${width}px`).toBeLessThan(hero!.width * 0.035);
+    const heading = await page.locator(".name-line > span").evaluateAll(words =>
+      words.map(word => word.getBoundingClientRect().top),
+    );
+    expect(Math.abs(heading[0] - heading[1])).toBeLessThan(2);
+  }
+});
+
+test("a deliberate pause persists across visits and visitors can replay the entrance", async ({ page }) => {
+  await page.goto("/");
+  await page.keyboard.press("Escape");
+  await expectUnlocked(page);
+  await page.getByRole("button", { name: "Pause animations" }).click();
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await expect(page.locator(".intro")).toBeHidden({ timeout: 500 });
+  await page.getByRole("button", { name: "Resume animations" }).click();
+  await page.getByRole("button", { name: "Replay intro" }).click();
+  await expect(page.getByRole("button", { name: "Skip intro" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expectUnlocked(page);
+  await expect(page.getByRole("button", { name: "Replay intro" })).toBeFocused();
+});
+
+for (const [width, height] of [[390, 844], [1440, 900]]) {
+  test(`try featured work and keep the selected project at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    await page.keyboard.press("Escape");
+    await expectUnlocked(page);
+    const feature = page.getByRole("complementary", { name: "Featured projects" });
+    await expect(feature.getByRole("button", { name: "Preview Puzzroo" })).toBeInViewport({ ratio: 1 });
+    await feature.getByRole("button", { name: "Next featured project" }).click();
+    const open = feature.getByRole("button", { name: "Preview CrushSVG" });
+    await open.click();
+    const dialog = page.getByRole("dialog", { name: "CrushSVG preview" });
+    await expect(dialog.getByRole("slider", { name: "Raster percentage" })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(open).toBeFocused();
+    const work = page.getByRole("region", { name: "Selected work" });
+    await work.scrollIntoViewIfNeeded();
+    await expect(work.getByRole("button", { name: "Preview CrushSVG" })).toBeVisible();
+    await work.getByRole("button", { name: "Next work preview" }).click();
+    await expect(feature.locator(".feature-link")).toHaveAttribute("href", "/projects/priority-plus");
+    await feature.locator(".feature-link").click();
+    await expect(page).toHaveURL(/priority-plus$/);
+    await page.goBack();
+    await expect(feature.locator(".feature-link")).toHaveAttribute("href", "/projects/priority-plus");
+  });
+}

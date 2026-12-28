@@ -26,7 +26,13 @@ export function MotionSwitch(){
   const on=useMotionEnabled();
   const label=on?"Pause animations":"Resume animations";
   return <button type="button" aria-label={label} title={label} className="motion-switch" onClick={()=>{
-      document.documentElement.dataset.motion = on ? "off" : "on";
+    const choice = on ? "off" : "on";
+    document.documentElement.dataset.motion = choice;
+    try {
+      localStorage.setItem(change, choice);
+    } catch {
+      // Private browsing may disable storage. Keep the in-page control usable.
+    }
       window.dispatchEvent(new Event(change));
   }}>
     <svg aria-hidden="true" viewBox="0 0 40 40" className="motion-track">

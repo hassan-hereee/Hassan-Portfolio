@@ -2,39 +2,32 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Globe2 } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, RotateCcw } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { projects, screen } from "@/data/projects";
 import { Waves } from "./Waves";
 import { useMotionEnabled } from "./Motion";
-
-function LocalTime(){
-  const [time,setTime]=useState("");
-  useEffect(()=>{
-    const format=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Karachi",hour:"2-digit",minute:"2-digit",second:"2-digit"});
-    const tick=()=>setTime(format.format(new Date()));
-    tick();
-    const timer=setInterval(tick,1000);
-    return ()=>clearInterval(timer)
-  },[]);
-  return <div className="location mono"><Globe2 size={16} strokeWidth={1.6}/> Lahore, Pakistan <span/> <time>{time||"UTC +05:00"}</time></div>
-}
+import { LocalTime } from "./Shell";
+import { ProjectPreview } from "./Work";
+import { useProjectSelection } from "./ProjectSelection";
+import { replayIntro } from "./IntroScript";
 
 function Featured(){
-  const [index,select]=useState(0);
+  const {index,source,choose}=useProjectSelection();
   const [dir,change]=useState(1);
   const current=projects[index];
   const aside=useRef<HTMLElement>(null);
   const motion=useMotionEnabled();
-  const move=(amount:number)=>{change(amount);select(i=>(i+amount+projects.length)%projects.length)};
+  const auto=motion && source==="initial";
+  const move=(amount:number)=>{change(amount);choose(index+amount,"featured")};
   // The progress line is the clock. Pausing it also holds the current link.
   useEffect(()=>{
-    if(!motion)return;
+    if(!auto)return;
     const node=aside.current!;
     const io=new IntersectionObserver(([entry])=>node.classList.toggle("cycling",entry.isIntersecting));
     io.observe(node);
     return ()=>{io.disconnect();node.classList.remove("cycling")};
-  },[motion]);
+  },[auto]);
   return <aside ref={aside} className="feature" aria-label="Featured projects">
     <div className="feature-top"><span className="mono">Featured project</span>
     <div className="feature-controls">
@@ -42,15 +35,19 @@ function Featured(){
       <button aria-label="Previous featured project" onClick={()=>move(-1)}><ArrowLeft/></button>
       <button aria-label="Next featured project" onClick={()=>move(1)}><ArrowRight/></button>
     </div>
-    <span key={index} className="feature-progress" aria-hidden="true" onAnimationEnd={()=>move(1)}/>
+    {auto && <span key={index} className="feature-progress" aria-hidden="true"
+      onAnimationEnd={()=>{change(1);choose(index+1,"initial")}}/>}
     </div>
-    <Link href={"/projects/"+current.slug} data-cursor="Open" className="feature-link">
+    <div className="feature-body">
+    <Link href={"/projects/"+current.slug} data-cursor="Open" className="feature-link"
+      onNavigate={()=>choose(index,"featured")}>
       <div className="feature-img"><Image key={current.slug} src={screen(current.slug)} width={1280} height={800} alt="" className={dir===1?"next":"prev"} unoptimized/></div>
-      <div className="feature-copy" aria-live={motion?"off":"polite"} aria-atomic="true">
-        <div key={index}><strong>{current.name}</strong><span>{current.category}</span></div>
+      <div className="feature-copy" aria-live={auto?"off":"polite"} aria-atomic="true">
+        <div key={index}><strong>{current.name} <ArrowUpRight size={15}/></strong><span>{current.category}</span></div>
       </div>
-      <ArrowUpRight size={22}/>
     </Link>
+    <ProjectPreview project={current} compact />
+    </div>
   </aside>
 }
 
@@ -128,7 +125,11 @@ export function Hero() {
     </div>
     <div className="hero-content">
       <div className="hero-copy">
-        <LocalTime/>
+        <LocalTime>
+          <button type="button" className="replay-intro" aria-label="Replay intro" title="Replay intro" onClick={replayIntro}>
+            <RotateCcw size={15} />
+          </button>
+        </LocalTime>
         <p className="role">Full Stack Developer<br/><em>&amp;</em> Trader</p>
         <div className="actions">
           <Link className="cta" href="/projects">View projects <ArrowUpRight size={18}/></Link>

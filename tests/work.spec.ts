@@ -70,6 +70,12 @@ test("scroll cycles the project, but a deliberate choice survives small scroll c
   await page.evaluate(() => scrollBy({top: 16, behavior: "instant"}));
   await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
   await expect(stage).toHaveAttribute("href", "/projects/priority-plus", { timeout: 800 });
+  // Following the shared preview back to the hero jumps over the whole list.
+  await page.evaluate(async () => {
+    window.scrollTo({ top: 0, behavior: "instant" });
+    await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+  });
+  await expect(page.locator(".feature-link")).toHaveAttribute("href", "/projects/priority-plus");
   await scrollTo(.15);
   await expect(stage).toHaveAttribute("href", "/projects/puzzroo");
 });

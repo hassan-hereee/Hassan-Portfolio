@@ -4,38 +4,39 @@ import { ArrowUpRight } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { Mark } from "./Identity";
 import { useMotionEnabled } from "./Motion";
+import { ScrollStage } from "./ScrollStage";
 
 const words = "Writing code and trading markets have taught me the same lesson. Test the idea. Define the risk. Let evidence guide the next move.".split(" ");
 
 export function Manifesto(){
   const root=useRef<HTMLElement>(null);
+  const progress=useRef(0);
+  const render=useRef<((value:number)=>void) | null>(null);
   const motion=useMotionEnabled();
   useEffect(()=>{
     if(!motion||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
     const section=root.current!;
     const host=section.querySelector<HTMLElement>(".sculpture")!;
-    let disposed=false, progress=0;
+    let disposed=false;
     let release:(()=>void)|undefined,update:((v:number)=>void)|undefined,disposeArt:(()=>void)|undefined;
     async function start(){
-      const [{gsap},{ScrollTrigger}]=await Promise.all([import("gsap"),import("gsap/ScrollTrigger")]);
+      const {gsap}=await import("gsap");
       if(disposed)return;
-      gsap.registerPlugin(ScrollTrigger);
       const context=gsap.context(()=>{
-        const timeline=gsap.timeline({scrollTrigger:{
-          trigger:section,start:"top 78%",end:"bottom 52%",scrub:.3,
-          onUpdate: s=>{progress=s.progress;update?.(progress)}
-        }});
+        const timeline=gsap.timeline({paused:true});
         timeline.fromTo(".words span",{color:"#939393"},{color:(i:number)=>i===11||i===14||i===18?"#c8ff00":"#ffffff",stagger:.06,duration:.2,ease:"none"})
-          .fromTo(".bearing",{rotate:-35,scale:.85},{rotate:68,scale:1.04,ease:"none",duration:1.5},0)
-          .fromTo(".reading-line i",{scaleX:0},{scaleX:1,ease:"none",duration:1.5},0);
+          .fromTo(".bearing",{rotate:-35,scale:.85},{rotate:68,scale:1.04,ease:"none",duration:1.5},0);
+        render.current=value=>{timeline.progress(value);update?.(value)};
+        render.current(progress.current);
       },section);
       release=()=>context.revert();
-      if(innerWidth<768 || (navigator.hardwareConcurrency||4)<4 || !window.WebGL2RenderingContext)return;
+      if((navigator.hardwareConcurrency||4)<4 || !window.WebGL2RenderingContext ||
+        !HTMLCanvasElement.prototype.transferControlToOffscreen)return;
       const artModule=await import("./sculpture").catch(()=>null);
       if(disposed || !artModule)return;
       const art=artModule.buildSculpture(host);
       if(!art)return;
-      disposeArt=art.dispose;update=art.draw;update(progress);
+      disposeArt=art.dispose;update=art.draw;update(progress.current);
     }
     const observer=new IntersectionObserver(([entry])=>{
       if(!entry.isIntersecting||!entry.intersectionRect.height)return;
@@ -49,11 +50,16 @@ export function Manifesto(){
     else watch();
     return ()=>{
       disposed=true;
+      render.current=null;
       intro?.removeEventListener("close",watch);
       observer.disconnect();release?.();disposeArt?.();
     }
   },[motion]);
   return <section className="manifesto" id="principles" ref={root}>
+    <ScrollStage steps={3} onProgress={value => {
+      progress.current = value;
+      render.current?.(value);
+    }}>
     <div className="wrap credo">
       <div className="thought">
         <h2 className="words">{words.map((w,i)=><span key={i}>{w} </span>)}</h2>
@@ -70,6 +76,6 @@ export function Manifesto(){
         <div className="sculpture"><Mark/></div>
       </div>
     </div>
-    <div className="reading-line"><i/></div>
+    </ScrollStage>
   </section>
 }

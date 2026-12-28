@@ -3,22 +3,24 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowDownRight, ArrowLeft, ArrowRight, ArrowUpRight, Maximize2, X } from "lucide-react";
-import { useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { projects, screen, type Project } from "@/data/projects";
 import { useMotionEnabled } from "./Motion";
 import { Compare, PuzzleDiagram, Walkthrough } from "./Projects";
 import { useScrollIndex } from "./scroll-index";
+import { useProjectSelection } from "./ProjectSelection";
 
-function ProjectPreview({ project }: { project: Project }) {
+export function ProjectPreview({ project, compact = false }: { project: Project; compact?: boolean }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [demo, show] = useState<Project | null>(null);
   return (
     <>
-      <button className="demo-open" aria-haspopup="dialog" onClick={() => {
+      <button className={compact ? "feature-preview" : "demo-open"} aria-haspopup="dialog"
+        aria-label={`Preview ${project.name}`} onClick={() => {
         show(project);
         dialog.current?.showModal();
       }}>
-        Preview {project.name} <Maximize2 size={16} />
+        {!compact && `Preview ${project.name}`} <Maximize2 size={compact ? 17 : 16} />
       </button>
       <dialog
         ref={dialog}
@@ -42,10 +44,10 @@ function ProjectPreview({ project }: { project: Project }) {
                   <Image unoptimized width={1280} height={800} src={screen(demo.slug, 1)} alt={demo.screens[1]} />
                   <PuzzleDiagram />
                 </div>
-              ) : demo.slug === "crushsvg" ? <Compare /> : <Walkthrough project={demo} />}
+              ) : demo.slug === "crushsvg" ? <Compare /> : <Walkthrough project={demo} preview />}
               <div className="preview-links">
                 <span>{demo.category}</span>
-                <Link href={`/projects/${demo.slug}`} className="text-link">
+                <Link href={`/projects/${demo.slug}`} className="text-link" onNavigate={() => dialog.current?.close()}>
                   View case study <ArrowUpRight size={18} />
                 </Link>
               </div>
@@ -57,8 +59,11 @@ function ProjectPreview({ project }: { project: Project }) {
   );
 }
 
-export function Work(){
-  const [index,select]=useState(0);
+export function Work({ placement = "home" }: { placement?: "home" | "projects" | "development" }){
+  const home = placement === "home";
+  const preview = home ? "work preview" : "project preview";
+  const {index,choose}=useProjectSelection();
+  const follow=useCallback((i:number)=>choose(i,"scroll"),[choose]);
   const [direction,turn]=useState(1);
   const motion=useMotionEnabled();
   const project=projects[index];
@@ -66,7 +71,7 @@ export function Work(){
   const blockClick=useRef(false);
   const rows=useRef<HTMLDivElement>(null);
   // Scroll walks the active row so the sticky stage cycles hands-free.
-  const pick=useScrollIndex(rows, projects.length, select, "top 70%", "bottom 55%");
+  const pick=useScrollIndex(rows, projects.length, follow, "top 70%", "bottom 55%", i=>choose(i,home?"work":"gallery"));
   const change=(next:number,dir=next-index)=>{
     if(next===index)return;
     turn(Math.sign(dir));
@@ -74,13 +79,14 @@ export function Work(){
   };
   return <section className="project-index work" id="work" aria-label="Selected work">
     <div className="wrap">
-      <div className="work-title">
-        <h2 className="chapter">Selected work</h2>
+      {placement !== "projects" && <div className="work-title">
+        <h2 className={home ? "chapter" : "title"}>Selected work</h2>
         <Link className="text-link" href="/projects">All projects <ArrowUpRight size={20}/></Link>
-      </div>
+      </div>}
       <div className="showcase">
         <div>
           <Link href={"/projects/"+project.slug} className={"stage "+project.slug} data-cursor="Case study" aria-label={"Open "+project.name+" case study"}
+            onNavigate={()=>choose(index,"gallery")}
             onPointerMove={e=>{
               if(!motion||e.pointerType!=="mouse")return;
               const el=e.currentTarget,box=el.getBoundingClientRect();
@@ -114,8 +120,8 @@ export function Work(){
           </Link>
           <div className="work-controls">
             <div className="flex gap-2">
-              <button className="icon-btn" onClick={()=>change(index-1,-1)} aria-label="Previous work preview"><ArrowLeft/></button>
-              <button className="icon-btn" onClick={()=>change(index+1,1)} aria-label="Next work preview"><ArrowRight/></button>
+              <button className="icon-btn" onClick={()=>change(index-1,-1)} aria-label={"Previous "+preview}><ArrowLeft/></button>
+              <button className="icon-btn" onClick={()=>change(index+1,1)} aria-label={"Next "+preview}><ArrowRight/></button>
             </div>
             <ProjectPreview project={project}/>
           </div>
@@ -123,7 +129,8 @@ export function Work(){
         <div>
           <div className="project-rows" ref={rows}>
             {projects.map((p,i)=><Link key={p.slug} href={"/projects/"+p.slug} className={index===i?"chosen":""} data-cursor="Case study"
-            onPointerMove={e=>{if(e.pointerType==="mouse")change(i)}} onFocus={()=>change(i)}>
+                onPointerMove={e=>{if(e.pointerType==="mouse")change(i)}} onFocus={()=>change(i)}
+                onNavigate={()=>choose(i,"gallery")}>
               <span className="mono">0{i+1}</span>
               <span>{p.name}<small>{p.category}</small></span>
               <ArrowDownRight/>

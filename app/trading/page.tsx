@@ -3,6 +3,7 @@ import { ArrowUpRight } from "lucide-react";
 import { meta } from "@/lib/site";
 import { playbooks, daily } from "@/data/trading";
 import { Explorer, Risk, DecisionTree } from "@/components/Trading";
+import { PageTitle } from "@/components/PageTitle";
 
 export const metadata = meta(
   "/trading",
@@ -13,7 +14,7 @@ export default function TradingPage() {
   return (
     <>
       <div className="wrap page-head trading-head">
-        <h1 className="display">Trading</h1>
+        <PageTitle title="Trading" form="candles" />
         <p>
           One setup a day. I plan my risk before I look at reward and review how closely I followed my
           process.

@@ -1,5 +1,6 @@
 import { Architecture } from "@/components/Explore";
-import { ProjectIndex } from "@/components/Projects";
+import { Work } from "@/components/Work";
+import { PageTitle } from "@/components/PageTitle";
 import { meta } from "@/lib/site";
 
 export const metadata = meta(
@@ -11,7 +12,7 @@ export default function Development() {
   return (
     <>
       <div className="wrap page-head">
-        <h1 className="display">Development</h1>
+        <PageTitle title="Development" form="stack" />
         <p>
           I’m a full stack developer. I build web products, from the first interaction in a browser to
           the data model behind it.
@@ -53,7 +54,7 @@ export default function Development() {
           </div>
         </div>
       </section>
-      <ProjectIndex home />
+      <Work placement="development" />
     </>
   );
 }
