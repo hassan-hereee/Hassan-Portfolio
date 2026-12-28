@@ -4,12 +4,14 @@ import { Header, Pointer } from "@/components/Shell";
 import { Footer } from "@/components/Footer";
 import { ProjectSelection } from "@/components/ProjectSelection";
 import { Smooth } from "@/components/Smooth";
+import { SiteMotion } from "@/components/SiteMotion";
 import { site, socials } from "@/lib/site";
 import "./globals.css";
 import "./hero.css";
 import "./sections.css";
 import "./trading.css";
 import "./home.css";
+import "./motion.css";
 
 const display = localFont({
   src: "../node_modules/@fontsource/anton/files/anton-latin-400-normal.woff2",
@@ -61,6 +63,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <main id="main">{children}</main>
         </ProjectSelection>
         <Footer />
+        <SiteMotion />
         <Pointer />
         <Smooth />
       </body>

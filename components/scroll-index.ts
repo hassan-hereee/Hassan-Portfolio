@@ -30,6 +30,8 @@ export function useScrollIndex(
       onUpdate(self) {
         if (document.querySelector("dialog[open]")) return;
         if (pickedAt.current !== null) {
+          // A jump back to the hero must keep its shared project link intact.
+          if (!self.isActive) return;
           if (Math.abs(window.scrollY - pickedAt.current) < Math.max(72, innerHeight * .14)) return;
           pickedAt.current = null;
         }

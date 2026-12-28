@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import MarketChart from "./MarketChart";
+import { ScrollStage } from "./ScrollStage";
 import Link from "next/link";
 import { ArrowUpRight, ArrowRight, ArrowLeft } from "lucide-react";
 import { playbooks, type Market } from "@/data/trading";
@@ -20,7 +21,7 @@ export function Explorer({
 }) {
   const [market, setMarket] = useState(initial);
   const [scenario, choose] = useState(0);
-  const [step, setStep] = useState(1);
+  const [step, setStep] = useState(0);
   const [fine, setFine] = useState(false);
   const [focus, highlight] = useState(1);
   const book = playbooks[market],
@@ -53,6 +54,7 @@ export function Explorer({
           </div>
         )}
       </div>
+      <ScrollStage steps={setup.steps.length} onStep={move}>
       <div className="explore-grid">
         <div>
           <div className="chart-tools">
@@ -136,6 +138,7 @@ export function Explorer({
           </div>
         </div>
       </div>
+      </ScrollStage>
       <div className="chart-note">
         <p>
           Illustrations show the sequence, with schematic candles, volume and risk zones. Prices and stop
@@ -257,6 +260,7 @@ export function TradingIntro(){
   const gold=market==="xauusd";
   const book=playbooks[market];
   return <section className="market-intro" aria-label="Trading overview">
+    <ScrollStage steps={2} onStep={i => select(i === 0 ? "gbpusd" : "xauusd")}>
     <div className="wrap market-grid">
       <div className="market-principle">
         <h2 className="chapter">One setup<br/><span>a day</span></h2>
@@ -275,5 +279,6 @@ export function TradingIntro(){
         </div>
       </div>
     </div>
+    </ScrollStage>
   </section>
 }

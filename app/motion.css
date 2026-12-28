@@ -1,0 +1,258 @@
+/* The inner titles assemble on the same grid as the opening wordmark. */
+.page-head {
+  isolation: isolate;
+  position: relative;
+}
+.head-art {
+  position: absolute;
+  z-index: -1;
+  inset: var(--header) 0 0;
+  pointer-events: none;
+}
+.head-art .waves {
+  inset: 0 calc(-1 * var(--gutter));
+  width: auto;
+  mask-image: linear-gradient(90deg, transparent, #0002 27%, #000b 68%, #0008);
+}
+.head-art .wave-field { inset: 1% -20% 0; }
+.head-shape {
+  position: absolute;
+  display: grid;
+  align-items: center;
+  width: min(32vw, 570px);
+  right: 0;
+  top: 50%;
+  translate: 0 -50%;
+  color: var(--acid);
+  pointer-events: auto;
+}
+.head-art[data-form=stack] .head-shape { width: min(27vw, 470px); right: -1%; }
+.head-art[data-form=shield] .head-shape { width: min(26vw, 450px); }
+.head-art[data-form=trace] .head-shape { width: min(28vw, 460px); }
+.head-art[data-form=trace] .trace-line { width: 100%; overflow: visible; }
+.head-art[data-form=stack] + .display { font-size: min(11.6vw, 222px); }
+.head-art[data-form=shield] + .display { font-size: min(12.2vw, 232px); }
+.page-head .display { width: fit-content; }
+.title-line {
+  display: block;
+  white-space: pre;
+  overflow: clip;
+  overflow-clip-margin: .025em;
+}
+.title-line > span { display: inline-block; transform-origin: 50% 100%; }
+.contact .head-art .waves {
+  inset: 0 max(-10%, calc(-1 * var(--gutter))) 0 calc(-1 * var(--gutter));
+  mask-image: linear-gradient(90deg, #0001, #000c 78%, transparent);
+}
+.contact .head-art .wave-field { inset: 13% -69% 20% -29%; }
+.contact .location { justify-content: flex-start; margin-top: 24px; }
+.inquiry label { position: relative; }
+.inquiry label::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  transform: scaleX(0);
+  transform-origin: left;
+  background: var(--acid);
+  transition: transform .38s var(--ease);
+  pointer-events: none;
+}
+.inquiry label:focus-within::after { transform: scaleX(1); }
+@media (scripting: none) {
+  .reel .start-film { display: none; }
+}
+@media (max-width: 760px) {
+  .head-art .waves { mask-image: linear-gradient(90deg, #0001, #000a); }
+  .head-art .wave-field { inset: 0 -55% 10% -40%; }
+  .head-shape { width: 30vw; top: 0; translate: 0 2vw; }
+  .trading-head:has(.text-link) .head-shape { translate: 0 15vw; }
+  .head-art:is([data-form=stack],[data-form=shield]) + .display { font-size: 14vw; }
+  .head-art:is([data-form=stack],[data-form=shield],[data-form=trace]) .head-shape { display: none; }
+}
+
+/* Only a frame that fits below the fixed header gets extra scroll distance.
+   Without JavaScript, every scene has exactly its normal content height. */
+.scene-frame { display: flow-root; }
+.scroll-scene[data-pinned]::after {
+  content: "";
+  display: block;
+  height: var(--travel);
+}
+.scroll-scene[data-pinned] > .scene-frame {
+  position: sticky;
+  top: var(--pin-top);
+}
+.scene-meter { display: none; }
+[data-pinned] > .scene-frame > .scene-meter {
+  display: block;
+  position: absolute;
+  bottom: -16px;
+  left: 50%;
+  translate: -50% 0;
+  width: clamp(82px, 10vw, 166px);
+  height: 2px;
+  background: #ffffff29;
+  pointer-events: none;
+}
+.scene-meter > div {
+  background: var(--mode, var(--acid));
+  height: 100%;
+  transform-origin: left;
+}
+.films [data-pinned] .reel { scroll-snap-type: none; }
+.reel .start-film[data-playing=true] { background: none; }
+.reel .start-film[data-playing=true]:not(:focus-visible) svg { opacity: 0; }
+.reel .start-film svg { transition: opacity .2s, transform .35s var(--ease); }
+.reel .film-tools {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-inline: 14px 6px;
+  background: #070707ed;
+  color: var(--ink);
+  font: 400 12px/1 var(--plex);
+  font-variant-numeric: tabular-nums;
+  transition: opacity .18s;
+}
+.film-tools input { min-width: 0; flex: 1; accent-color: var(--acid); height: 44px; }
+.film-tools button { width: 44px; justify-content: center; }
+.film-tools button[hidden], .film-tools svg:last-child, .film-screen:fullscreen .film-tools svg:first-child { display: none; }
+.film-screen:fullscreen .film-tools svg:last-child { display: block; }
+.film-tools :focus-visible { outline-offset: -2px; }
+@media (hover:hover) and (pointer:fine) {
+  .film-screen:not(:hover,:focus-within) .start-film[data-playing=true] + .film-tools { opacity: 0; }
+}
+.modes .mode-object { width: min(100%, 56svh); justify-self: center; }
+.films .section-top { margin-bottom: clamp(24px, 3svh, 52px); }
+@media (min-width: 961px) and (min-aspect-ratio: 5/3) {
+  .films .chapter { font-size: min(9.6vw, 14svh); }
+  .films .reel { padding-block: 8px 16px; }
+}
+.study .walkthrough { display: flex; flex-direction: column; }
+/* Keep navigation reachable on entry. Focusing a control below a pinned image
+   can otherwise scroll through all three screens just to reach the button. */
+.study .walkthrough figcaption { order: -1; padding: 0 0 16px; }
+.study .walkthrough .stage { padding: min(4vw, 5svh) 6%; }
+.study .walkthrough .stage img {
+  /* Reserve all 16:10 screens while the next image decodes. */
+  width: min(100%, 100.8svh);
+  aspect-ratio: 1.6;
+  object-fit: contain;
+}
+.study .walkthrough .stage:hover img { transform: none; }
+/* Reserve the second line of the gold playbook title on narrow grids. */
+@media (max-width: 960px) {
+  .market-next > span { min-height: calc(2lh + 25px); }
+  .explore-grid { gap: 20px; }
+  .explore-grid .chart-tools { margin-bottom: 10px; }
+  .explore-grid .chart figcaption { padding-block: 6px; }
+  .glossary { margin-top: 10px; gap: 8px; }
+  .sequence { padding-top: 0; }
+  .sequence h3 { margin: 0 0 12px; font-size: clamp(23px, 4vw, 28px); }
+  .sequence > div:nth-child(2) { margin-bottom: 12px; }
+  .sequence h4 { line-height: 1.24; }
+  .sequence [aria-live] p { min-height: 2lh; }
+  .step-buttons { margin-top: 8px; }
+}
+@media (min-width: 600px) and (max-width: 960px) {
+  .glossary { flex-direction: row; align-items: center; gap: 16px; }
+}
+@media (min-width: 761px) {
+  .about img {
+    max-height: calc(100svh - var(--header) - 72px);
+    width: 100%;
+    top: calc(var(--header) + 32px);
+  }
+  .contrast .duo:has(.prose-list) { align-items: start; }
+  .contrast .duo > .title, .daily .decision {
+    position: sticky;
+    top: calc(var(--header) + 40px);
+  }
+}
+@media (min-width: 961px) and (min-height: 830px) {
+  .contact .inquiry {
+    position: sticky;
+    top: calc(var(--header) + 24px);
+  }
+}
+@media (max-width: 760px) {
+  .study .walkthrough .stage { padding: 5%; }
+  .modes .mode-object { width: min(66vw, 290px); }
+  .folio .mode-copy p { min-height: 5.6em; }
+  .folio .market-grid { gap: 20px; }
+  .market-next { padding-top: 16px; }
+  .explore-grid .chart > svg { height: auto; }
+  .explore-grid:has(.glossary) .sequence [aria-live] p { min-height: 3lh; }
+  .home-tech .stack button { padding-block: 14px; }
+  .home-tech .stack-figure svg { max-height: min(51vw, 27svh); }
+}
+@media (max-width: 420px) {
+  .study .walkthrough figcaption > span { min-height: calc(2lh + 21px); }
+}
+@media (max-width: 760px) and (max-height: 780px) {
+  .home-tech .stack { gap: 20px; }
+  .home-tech .stack button { padding-block: 10px; }
+  .market-principle .chapter { font-size: 15vw; }
+  .market-principle p { font-size: 16px; margin-top: 12px; }
+  .market-principle .text-link { margin-top: 10px; }
+}
+
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .title-line > span { animation: set-type .68s var(--ease) backwards; }
+  .title-line + .title-line { animation: chapter-up .74s .09s var(--ease) backwards; }
+  .head-art .waves { animation: reveal-waves .88s .1s var(--ease) backwards; }
+  .head-shape { animation: resolve-shape .94s var(--ease) backwards; }
+  .head-shape .trace-path { stroke-dasharray: 1; animation: trace-curve 1.2s .14s var(--ease) backwards; }
+  .page-head > p, .page-head .disclaimer, .page-head .email-row, .page-head > a:last-child {
+    animation: rise .62s .19s var(--ease) backwards;
+  }
+  :is(.home-tech, .work, .explorer, .films, .risk).in-view .title,
+  .contrast .title.in-view { animation: chapter-up .8s var(--ease) backwards; }
+  .study .walkthrough.in-view .stage, .about img.in-view {
+    animation: open-frame .93s var(--ease) backwards;
+  }
+  .study-body aside.in-view, .prose.in-view, .prose-list section.in-view,
+  .notes section.in-view, .daily li.in-view, .setups section.in-view, .prep.in-view > div {
+    animation: fold-up .63s var(--ease) backwards;
+  }
+  .study-body section.in-view:not(.prose), .decision.in-view {
+    animation: rise .56s var(--ease) backwards;
+  }
+  .in-view:is(.book-link, .next-study) svg {
+    animation: point-link .6s .14s var(--ease) backwards;
+  }
+  .book-link.in-view h2, .next-study.in-view > span:last-child {
+    animation: chapter-up .72s var(--ease) backwards;
+  }
+  .book-link.in-view p, .prep.in-view li, .explore-grid.in-view .sequence,
+  .market-intro.in-view .market-principle p { animation: rise .55s .12s var(--ease) backwards; }
+  .prep.in-view li:nth-child(2), .setups section.in-view:nth-child(2) { animation-delay: .17s; }
+  .prep.in-view li:nth-child(n+3) { animation-delay: .22s; }
+  .explore-grid.in-view .chart > svg { animation: chart-scan .85s var(--ease) backwards; }
+  .risk.in-view .risk-bar {
+    transform-origin: left;
+    animation: sweep-in .75s .14s var(--ease) backwards;
+  }
+  .risk.in-view .ratio output { animation: fold-up .6s var(--ease) backwards; }
+  .inquiry label.in-view { animation: field-in .6s var(--ease) backwards; }
+  .inquiry label.in-view:nth-child(2) { animation-delay: .06s; }
+  .inquiry label.in-view:nth-child(3) { animation-delay: .12s; }
+  .inquiry label.in-view:nth-child(4) { animation-delay: .18s; }
+  .inquiry label.in-view:focus-within { animation-delay: 0s; }
+  .contact .location { animation: rise .58s .25s var(--ease) backwards; }
+}
+
+@keyframes set-type {
+  from { transform: translateY(108%) skewY(7deg) scaleY(.81); }
+}
+@keyframes resolve-shape {
+  from { opacity: 0; transform: rotate(-9deg) scale(.78); }
+}
+@keyframes trace-curve { from { stroke-dashoffset: 1; } }
+@keyframes open-frame { from { clip-path: inset(0 0 100%); } to { clip-path: inset(0); } }
+@keyframes point-link { from { opacity: 0; transform: translate(-32%, 28%); } }
+@keyframes chart-scan { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes field-in { from { opacity: .25; transform: translateX(18px); } }

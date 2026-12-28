@@ -90,15 +90,6 @@ button {
     color 0.25s,
     border-color 0.25s;
 }
-.cta,
-.talk,
-.copy button {
-  transition:
-    background 0.25s,
-    color 0.25s,
-    border-color 0.25s,
-    translate 0.32s var(--ease);
-}
 a:hover,
 button:hover,
 summary:hover {
@@ -320,6 +311,27 @@ p {
   left: 50%;
   top: 0;
 }
+/* The browser moves the hotspot, even when a frame is busy or a dialog is in
+   the top layer. Inline artwork avoids a cursor swap while an asset loads. */
+@media (any-pointer: fine) {
+  :root {
+    --dot: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Ccircle cx='12' cy='12' r='5' fill='%23c8ff00' stroke='%23070707' stroke-width='1.6'/%3E%3C/svg%3E");
+    --target: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none'%3E%3Ccircle cx='12' cy='12' r='9' stroke='%23070707' stroke-width='3.5'/%3E%3Ccircle cx='12' cy='12' r='9' stroke='%23c8ff00' stroke-width='1.6'/%3E%3Ccircle cx='12' cy='12' r='3' fill='%23c8ff00' stroke='%23070707'/%3E%3C/svg%3E");
+    --beam: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none' stroke-linecap='round'%3E%3Cpath d='M9 3h6m-3 0v18m-3 0h6' stroke='%23070707' stroke-width='3.5'/%3E%3Cpath d='M9 3h6m-3 0v18m-3 0h6' stroke='%23c8ff00' stroke-width='1.6'/%3E%3C/svg%3E");
+    --drag: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M7 8l-4 4 4 4m10-8 4 4-4 4M3 12h18' stroke='%23070707' stroke-width='3.5'/%3E%3Cpath d='M7 8l-4 4 4 4m10-8 4 4-4 4M3 12h18' stroke='%23c8ff00' stroke-width='1.6'/%3E%3C/svg%3E");
+    --pointer: var(--dot);
+  }
+  :is(a, button, summary, select, [role="button"], video) { --pointer: var(--target); }
+  :is(input, textarea, [contenteditable="true"]) { --pointer: var(--beam); }
+  :is(input[type="range"], .chart > svg.zoomed, .reel) { --pointer: var(--drag); }
+  :is(dialog, :disabled) { --pointer: var(--dot); }
+  html, body, body *, body ::before, body ::after {
+    cursor: var(--pointer) 12 12, none !important;
+  }
+  dialog::backdrop { cursor: var(--dot) 12 12, none; }
+  input::-webkit-slider-thumb { cursor: inherit; }
+  input::-moz-range-thumb { cursor: inherit; }
+}
 .cursor {
   position: fixed;
   pointer-events: none;
@@ -333,29 +345,10 @@ p {
   letter-spacing: 0.1em;
   text-transform: uppercase;
   white-space: nowrap;
-  margin: 15px;
   border: 1px solid #070707;
   border-radius: 24px;
-  transition: transform 0.14s var(--ease);
 }
-.cursor:empty {
-  background: var(--acid);
-  margin: -4px;
-  width: 8px;
-  height: 8px;
-  padding: 0;
-  border: 0;
-  box-shadow: none;
-  transition:
-    scale 0.25s,
-    transform 0.11s ease-out;
-}
-.cursor.pointing:empty {
-  scale: 0;
-}
-.navigating .route {
-  cursor: progress;
-}
+.cursor:empty { display: none; }
 .navigating body:before {
   content: "";
   position: fixed;

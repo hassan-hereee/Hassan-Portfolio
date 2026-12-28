@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
+import { useId, useState } from "react";
 import {
   ArrowUpRight,
   Blocks,
@@ -17,7 +17,7 @@ import Link from "next/link";
 import { Particles } from "./Particles";
 import { ModeShape } from "./ModeShape";
 import { useMotionEnabled } from "./Motion";
-import { useScrollIndex } from "./scroll-index";
+import { ScrollStage } from "./ScrollStage";
 
 const modes = [
   {
@@ -51,15 +51,13 @@ const modes = [
 ];
 
 export function Modes() {
-  const [index, select] = useState(0);
+  const [index, pick] = useState(0);
   const enabled=useMotionEnabled();
-  const section = useRef<HTMLElement>(null);
-  // Scroll automates the tab sequence while the section passes through view.
-  const pick = useScrollIndex(section, modes.length, select);
   const mode = modes[index];
   return (
     <MotionConfig reducedMotion={enabled?"user":"always"}>
-      <section ref={section} className={"modes mode-" + index} aria-label="Four operating modes">
+      <section className={"modes mode-" + index} aria-label="Four operating modes">
+        <ScrollStage steps={modes.length} onStep={pick}>
         <div className="wrap">
         <div className="tabs" role="tablist" aria-label="Areas of focus">
           {modes.map(({ name, icon: Icon }, i) => (
@@ -109,6 +107,7 @@ export function Modes() {
           <div className="mode-object"><ModeShape mode={index}/></div>
         </div>
         </div>
+        </ScrollStage>
       </section>
     </MotionConfig>
   );
@@ -131,7 +130,7 @@ const stack = [
     title: "Data",
     icon: Database,
     tools: "MongoDB, Mongoose, Firebase, Prisma, Drizzle ORM, Cloudflare D1",
-    detail: "The data model defines what persists across visits and which records belong together.",
+    detail: "The data model keeps each player’s progress tied to the right game and session.",
   },
   {
     title: "Infrastructure",
@@ -142,13 +141,10 @@ const stack = [
 ];
 
 export function Architecture({ home = false }: { home?: boolean }) {
-  const [index, select] = useState(0);
+  const [index, pick] = useState(0);
   const id = useId();
-  const section = useRef<HTMLElement>(null);
-  // Scroll steps through the stack layers as the band crosses the viewport.
-  const pick = useScrollIndex(section, stack.length, select, "top 65%", "bottom 55%");
   return (
-    <section ref={section} className={home?"band wrap home-tech":"band wrap"}>
+    <section className="band wrap home-tech">
       <div className="section-top">
         <h2 className={home?"chapter":"title"}>{home?"How it’s built":"The stack"}</h2>
         {home && (
@@ -157,10 +153,24 @@ export function Architecture({ home = false }: { home?: boolean }) {
           </Link>
         )}
       </div>
+      <ScrollStage steps={stack.length} onStep={pick}>
       <div className="duo stack">
         <div>
           {stack.map(({ title, icon: Icon, tools }, i) => (
-            <button key={title} onClick={() => pick(i)} aria-pressed={i === index} aria-controls={id}>
+            <button key={title} onClick={() => pick(i)} aria-pressed={i === index} aria-controls={id}
+              onKeyDown={(event) => {
+                const keys: Record<string, number> = {
+                  ArrowUp: (i + stack.length - 1) % stack.length,
+                  ArrowDown: (i + 1) % stack.length,
+                  Home: 0,
+                  End: stack.length - 1,
+                };
+                const next = keys[event.key];
+                if (next === undefined) return;
+                event.preventDefault();
+                pick(next);
+                event.currentTarget.parentElement?.querySelectorAll("button")[next].focus();
+              }}>
               <Icon />
               <span>
                 {title}
@@ -175,7 +185,7 @@ export function Architecture({ home = false }: { home?: boolean }) {
               <g
                 key={title}
                 className={i === index ? "active" : ""}
-                transform={"translate(0 " + (i * 54 + 24+(home?(i===index?0:i>index?19:-19):0)) + ")"}
+                transform={`translate(0 ${i * 54 + 24 + Math.sign(i - index) * 19})`}
               >
                 <path d="M65 62 200 0 335 62 200 124Z" fill="#141517" stroke="currentColor" />
                 <path d="M65 62v10l135 62 135-62V62l-135 62Z" fill="#0b0c0e" stroke="currentColor" />
@@ -193,6 +203,7 @@ export function Architecture({ home = false }: { home?: boolean }) {
           <p aria-live="polite"><span key={index}>{stack[index].detail}</span></p>
         </div>
       </div>
+      </ScrollStage>
     </section>
   );
 }

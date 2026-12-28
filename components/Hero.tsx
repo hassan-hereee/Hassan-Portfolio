@@ -7,28 +7,10 @@ import { useEffect, useRef, useState } from "react";
 import { projects, screen } from "@/data/projects";
 import { Waves } from "./Waves";
 import { useMotionEnabled } from "./Motion";
-import { World } from "./Identity";
+import { LocalTime } from "./Shell";
 import { ProjectPreview } from "./Work";
 import { useProjectSelection } from "./ProjectSelection";
 import { replayIntro } from "./IntroScript";
-
-function LocalTime(){
-  const [time,setTime]=useState("");
-  const motion=useMotionEnabled();
-  useEffect(()=>{
-    const format=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Karachi",hour:"2-digit",minute:"2-digit",second:motion?"2-digit":undefined});
-    const tick=()=>setTime(format.format(new Date()));
-    tick();
-    const timer=setInterval(tick,motion?1000:30000);
-    return ()=>clearInterval(timer)
-  },[motion]);
-  return <div className="location mono">
-    <World /> Lahore, Pakistan <span/> <time>{time||"UTC +05:00"}</time>
-    <button type="button" className="replay-intro" aria-label="Replay intro" title="Replay intro" onClick={replayIntro}>
-      <RotateCcw size={15} />
-    </button>
-  </div>
-}
 
 function Featured(){
   const {index,source,choose}=useProjectSelection();
@@ -143,7 +125,11 @@ export function Hero() {
     </div>
     <div className="hero-content">
       <div className="hero-copy">
-        <LocalTime/>
+        <LocalTime>
+          <button type="button" className="replay-intro" aria-label="Replay intro" title="Replay intro" onClick={replayIntro}>
+            <RotateCcw size={15} />
+          </button>
+        </LocalTime>
         <p className="role">Full Stack Developer<br/><em>&amp;</em> Trader</p>
         <div className="actions">
           <Link className="cta" href="/projects">View projects <ArrowUpRight size={18}/></Link>

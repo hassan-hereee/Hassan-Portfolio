@@ -2,22 +2,27 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { useRef, useState, useEffect } from "react";
+import { useCallback, useRef, useState, useEffect } from "react";
 import {
   ArrowLeft,
   ArrowRight,
   ArrowUpRight,
   ChevronLeft,
   ChevronRight,
+  Maximize,
+  Minimize,
   Play,
   Pause,
   ZoomIn,
 } from "lucide-react";
 import { projects, screen, type Project } from "@/data/projects";
 import { useMotionEnabled } from "./Motion";
+import { ScrollStage } from "./ScrollStage";
 
-function Clip({ project, home }: { project: Project;home:boolean }) {
+function Clip({ project }: { project: Project }) {
   const ref = useRef<HTMLVideoElement>(null);
+  const [duration, setDuration] = useState(0);
+  const [time, setTime] = useState(0);
   const [playing, play] = useState(false);
   const motion=useMotionEnabled();
   const preview=useRef(false);
@@ -28,6 +33,9 @@ function Clip({ project, home }: { project: Project;home:boolean }) {
   };
   useEffect(()=>{
     const video=ref.current!;
+    // Server HTML keeps playback available without scripts. Once interactive,
+    // the site's own controls cover seeking and fullscreen with the same cursor.
+    video.controls = false;
     const observer=new IntersectionObserver(([entry])=>{if(!entry.isIntersecting)video.pause()});
     observer.observe(video);
     if(!motion)stopPreview();
@@ -44,7 +52,7 @@ function Clip({ project, home }: { project: Project;home:boolean }) {
   }
   return (
     <figure onPointerEnter={e=>{
-      if(!home||started||!motion||e.pointerType!=="mouse"||Array.from(document.querySelectorAll("video")).some(v=>!v.paused))return;
+      if(started||!motion||e.pointerType!=="mouse"||Array.from(document.querySelectorAll("video")).some(v=>!v.paused))return;
       const video=ref.current!;
       preview.current=true;
       void video.play().catch(()=>{preview.current=false})
@@ -56,8 +64,10 @@ function Clip({ project, home }: { project: Project;home:boolean }) {
         poster={screen(project.slug)}
         muted
         playsInline
-        controls={!home||started}
+        controls
         preload="none"
+        onLoadedMetadata={e => setDuration(e.currentTarget.duration)}
+        onTimeUpdate={e => { if (started) setTime(e.currentTarget.currentTime); }}
         onEnded={()=>{preview.current=false}}
         onPlay={() => {
           play(!preview.current);
@@ -68,7 +78,30 @@ function Clip({ project, home }: { project: Project;home:boolean }) {
         onPause={() => play(false)}
         src={"/projects/" + project.slug + ".mp4"}
       />
-      {home&&!started&&<button className="start-film" aria-label={"Watch "+project.name+" walkthrough"} data-cursor="Play" onClick={toggle}><Play fill="currentColor"/></button>}
+      <button className="start-film" aria-label={`${playing ? "Pause" : "Watch"} ${project.name} walkthrough`}
+        data-playing={playing} data-cursor={playing ? "Pause" : "Play"} onClick={toggle}>
+        {playing ? <Pause fill="currentColor" /> : <Play fill="currentColor" />}
+      </button>
+      {started && duration > 0 && (
+        <div className="film-tools">
+          <span>{time.toFixed(1)}s</span>
+          <input type="range" min={0} max={duration} step={.1} value={time}
+            aria-label={`Seek ${project.name}`} aria-valuetext={`${time.toFixed(1)} of ${duration.toFixed(1)} seconds`}
+            onChange={e => {
+              ref.current!.currentTime = e.currentTarget.valueAsNumber;
+              setTime(e.currentTarget.valueAsNumber);
+            }} />
+          <button type="button" aria-label="Toggle fullscreen"
+            ref={node => { if (node) node.hidden = !document.fullscreenEnabled; }}
+            onClick={e => {
+              const screen = e.currentTarget.closest(".film-screen")!;
+              const change = document.fullscreenElement ? document.exitFullscreen() : screen.requestFullscreen();
+              void change.catch(() => ref.current?.focus());
+            }}>
+            <Maximize size={18} /><Minimize size={18} />
+          </button>
+        </div>
+      )}
       </div>
       <figcaption>
         <button
@@ -102,6 +135,10 @@ export function Films({home=false}:{home?:boolean}) {
   };
   return (
     <section className="band films">
+      <ScrollStage steps={projects.length} onStep={index => {
+        const row = track.current!;
+        row.scrollTo({ left: (row.scrollWidth - row.clientWidth) * index / (projects.length - 1) });
+      }}>
       <div className="section-top wrap">
         <h2 className={home?"chapter":"title"}>{home?"Product films":"In motion"}</h2>
         <div className="flex gap-2">
@@ -121,7 +158,7 @@ export function Films({home=false}:{home?:boolean}) {
         ref={track}
         data-cursor="Drag"
         onPointerDown={(e) => {
-          if (e.pointerType !== "mouse" || (e.target as Element).closest("video,button,a")) return;
+            if (e.pointerType !== "mouse" || (e.target as Element).closest("video,button,a,input")) return;
           drag.current = { x: e.clientX, start: e.currentTarget.scrollLeft };
           e.currentTarget.setPointerCapture(e.pointerId);
         }}
@@ -131,20 +168,21 @@ export function Films({home=false}:{home?:boolean}) {
         onLostPointerCapture={() => (drag.current = null)}
       >
         {projects.map((project) => (
-          <Clip key={project.slug} project={project} home={home} />
+          <Clip key={project.slug} project={project} />
         ))}
       </div>
+      </ScrollStage>
     </section>
   );
 }
 
-export function Walkthrough({ project }: { project: Project }) {
+export function Walkthrough({ project, preview = false }: { project: Project; preview?: boolean }) {
   const [i, select] = useState(0);
   const start = useRef<[number, number] | null>(null);
   const change = (direction: number) => select(current =>
     (current + direction + project.screens.length) % project.screens.length,
   );
-  return (
+  const screens = (
     <figure className="walkthrough" onKeyDown={event => {
       if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
       event.preventDefault();
@@ -188,11 +226,16 @@ export function Walkthrough({ project }: { project: Project }) {
       </figcaption>
     </figure>
   );
+  return preview ? screens : <ScrollStage steps={project.screens.length} onStep={select}>{screens}</ScrollStage>;
 }
 
 export function Compare() {
   const [value, set] = useState(48);
   const [zoom, magnify] = useState(false);
+  // A native slider can move before React attaches its change handler.
+  const syncSplit = useCallback((input: HTMLInputElement | null) => {
+    if (input) set(input.valueAsNumber);
+  }, []);
   const clipPath = `inset(0 ${100 - value}% 0 0)`;
   return (
     <section className="compare">
@@ -215,6 +258,7 @@ export function Compare() {
         </div>
         <span style={{ left: value + "%" }} />
         <input
+          ref={syncSplit}
           type="range"
           min="0"
           max="100"

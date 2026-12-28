@@ -4,7 +4,6 @@ import { Manifesto } from "@/components/Manifesto";
 import { Modes, Architecture } from "@/components/Explore";
 import { Films } from "@/components/Projects";
 import { Work } from "@/components/Work";
-import { HomeMotion } from "@/components/HomeMotion";
 import { TradingIntro } from "@/components/Trading";
 import { meta } from "@/lib/site";
 export const metadata = meta(
@@ -15,7 +14,6 @@ export const metadata = meta(
 export default function Home() {
   return (
     <div className="folio">
-      <HomeMotion />
       <Introduction />
       <Hero />
       <Manifesto />

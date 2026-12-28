@@ -1,5 +1,7 @@
 import { meta } from "@/lib/site";
-import { ProjectIndex, Films } from "@/components/Projects";
+import { Films } from "@/components/Projects";
+import { Work } from "@/components/Work";
+import { PageTitle } from "@/components/PageTitle";
 
 export const metadata = meta(
   "/projects",
@@ -10,10 +12,10 @@ export default function ProjectsPage() {
   return (
     <>
       <div className="wrap page-head">
-        <h1 className="display">Projects</h1>
+        <PageTitle title="Projects" form="knot" />
         <p>Three products, from a daily puzzle to an image converter and a loan inquiry.</p>
       </div>
-      <ProjectIndex />
+      <Work placement="projects" />
       <Films />
     </>
   );

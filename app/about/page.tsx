@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { meta } from "@/lib/site";
+import { PageTitle } from "@/components/PageTitle";
 export const metadata = meta(
   "/about",
   "About",
@@ -11,7 +12,7 @@ export default function About() {
   return (
     <article className="wrap about">
       <div className="page-head">
-        <h1 className="display">Hassan Irfan</h1>
+        <PageTitle title="Hassan Irfan" form="shield" />
         <p>
           I’m a full stack developer, a forex and gold trader, and a cybersecurity student based in
           Lahore, Pakistan.

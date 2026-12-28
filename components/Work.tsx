@@ -44,7 +44,7 @@ export function ProjectPreview({ project, compact = false }: { project: Project;
                   <Image unoptimized width={1280} height={800} src={screen(demo.slug, 1)} alt={demo.screens[1]} />
                   <PuzzleDiagram />
                 </div>
-              ) : demo.slug === "crushsvg" ? <Compare /> : <Walkthrough project={demo} />}
+              ) : demo.slug === "crushsvg" ? <Compare /> : <Walkthrough project={demo} preview />}
               <div className="preview-links">
                 <span>{demo.category}</span>
                 <Link href={`/projects/${demo.slug}`} className="text-link" onNavigate={() => dialog.current?.close()}>
@@ -59,7 +59,9 @@ export function ProjectPreview({ project, compact = false }: { project: Project;
   );
 }
 
-export function Work(){
+export function Work({ placement = "home" }: { placement?: "home" | "projects" | "development" }){
+  const home = placement === "home";
+  const preview = home ? "work preview" : "project preview";
   const {index,choose}=useProjectSelection();
   const follow=useCallback((i:number)=>choose(i,"scroll"),[choose]);
   const [direction,turn]=useState(1);
@@ -69,7 +71,7 @@ export function Work(){
   const blockClick=useRef(false);
   const rows=useRef<HTMLDivElement>(null);
   // Scroll walks the active row so the sticky stage cycles hands-free.
-  const pick=useScrollIndex(rows, projects.length, follow, "top 70%", "bottom 55%", i=>choose(i,"work"));
+  const pick=useScrollIndex(rows, projects.length, follow, "top 70%", "bottom 55%", i=>choose(i,home?"work":"gallery"));
   const change=(next:number,dir=next-index)=>{
     if(next===index)return;
     turn(Math.sign(dir));
@@ -77,10 +79,10 @@ export function Work(){
   };
   return <section className="project-index work" id="work" aria-label="Selected work">
     <div className="wrap">
-      <div className="work-title">
-        <h2 className="chapter">Selected work</h2>
+      {placement !== "projects" && <div className="work-title">
+        <h2 className={home ? "chapter" : "title"}>Selected work</h2>
         <Link className="text-link" href="/projects">All projects <ArrowUpRight size={20}/></Link>
-      </div>
+      </div>}
       <div className="showcase">
         <div>
           <Link href={"/projects/"+project.slug} className={"stage "+project.slug} data-cursor="Case study" aria-label={"Open "+project.name+" case study"}
@@ -118,8 +120,8 @@ export function Work(){
           </Link>
           <div className="work-controls">
             <div className="flex gap-2">
-              <button className="icon-btn" onClick={()=>change(index-1,-1)} aria-label="Previous work preview"><ArrowLeft/></button>
-              <button className="icon-btn" onClick={()=>change(index+1,1)} aria-label="Next work preview"><ArrowRight/></button>
+              <button className="icon-btn" onClick={()=>change(index-1,-1)} aria-label={"Previous "+preview}><ArrowLeft/></button>
+              <button className="icon-btn" onClick={()=>change(index+1,1)} aria-label={"Next "+preview}><ArrowRight/></button>
             </div>
             <ProjectPreview project={project}/>
           </div>
