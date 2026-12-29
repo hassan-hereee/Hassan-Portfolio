@@ -18,6 +18,7 @@ import { Particles } from "./Particles";
 import { ModeShape } from "./ModeShape";
 import { useMotionEnabled } from "./Motion";
 import { ScrollStage } from "./ScrollStage";
+import { ParticleType } from "./ParticleType";
 
 const modes = [
   {
@@ -146,7 +147,7 @@ export function Architecture({ home = false }: { home?: boolean }) {
   return (
     <section className="band wrap home-tech">
       <div className="section-top">
-        <h2 className={home?"chapter":"title"}>{home?"How it’s built":"The stack"}</h2>
+        <h2 className={home?"chapter":"title"}><ParticleType>{home?"How it’s built":"The stack"}</ParticleType></h2>
         {home && (
           <Link className="text-link" href="/development">
             Development <ArrowUpRight size={19} />

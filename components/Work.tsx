@@ -8,6 +8,7 @@ import { projects, screen, type Project } from "@/data/projects";
 import { useMotionEnabled } from "./Motion";
 import { Compare, PuzzleDiagram, Walkthrough } from "./Projects";
 import { useScrollIndex } from "./scroll-index";
+import { ParticleType } from "./ParticleType";
 import { useProjectSelection } from "./ProjectSelection";
 
 export function ProjectPreview({ project, compact = false }: { project: Project; compact?: boolean }) {
@@ -80,7 +81,7 @@ export function Work({ placement = "home" }: { placement?: "home" | "projects" |
   return <section className="project-index work" id="work" aria-label="Selected work">
     <div className="wrap">
       {placement !== "projects" && <div className="work-title">
-        <h2 className={home ? "chapter" : "title"}>Selected work</h2>
+          <h2 className={home ? "chapter" : "title"}><ParticleType>Selected work</ParticleType></h2>
         <Link className="text-link" href="/projects">All projects <ArrowUpRight size={20}/></Link>
       </div>}
       <div className="showcase">

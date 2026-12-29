@@ -164,8 +164,7 @@
   width: 69%;
 }
 @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
-  .mode-display h2,
-  .mode-display h1 {
+  .mode-display:has(.particles[data-painted]) :is(h2, h1) {
     opacity: 0;
   }
 }

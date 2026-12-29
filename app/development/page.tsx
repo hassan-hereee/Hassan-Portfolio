@@ -2,6 +2,7 @@ import { Architecture } from "@/components/Explore";
 import { Work } from "@/components/Work";
 import { PageTitle } from "@/components/PageTitle";
 import { meta } from "@/lib/site";
+import { ParticleType } from "@/components/ParticleType";
 
 export const metadata = meta(
   "/development",
@@ -21,7 +22,7 @@ export default function Development() {
       <Architecture />
       <section className="contrast band">
         <div className="wrap duo">
-          <h2 className="title">How I build</h2>
+          <h2 className="title"><ParticleType>How I build</ParticleType></h2>
           <div className="prose-list">
             <section>
               <h3>Start with the problem</h3>

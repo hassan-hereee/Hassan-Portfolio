@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { playbooks, type Market } from "@/data/trading";
 import { Explorer, Risk } from "@/components/Trading";
 import { meta } from "@/lib/site";
+import { ParticleType } from "@/components/ParticleType";
 import { PageTitle } from "@/components/PageTitle";
 
 type Props = { params: Promise<{ market: string }> };
@@ -58,7 +59,7 @@ export default async function PlaybookPage({ params }: Props) {
       <Explorer initial={market} />
       <section className="contrast">
         <div className="wrap band setups">
-          <h2 className="title">Entry conditions</h2>
+          <h2 className="title"><ParticleType>Entry conditions</ParticleType></h2>
           <div className="duo">
             {book.setups.map((s) => (
               <section key={s.name}>

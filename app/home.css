@@ -243,7 +243,7 @@ html:has(.project-preview[open]){overflow:hidden}
 }
 .market-grid{display:grid;grid-template-columns:1fr 1.3fr;gap:6vw;align-items:center}
 .market-principle .chapter{font-size:clamp(64px,8.05vw,174px)}
-.market-principle .chapter span{color:var(--acid)}
+.market-principle .chapter > .particle-type:last-child{color:var(--acid)}
 .market-principle p{font-size:clamp(18px,1.42vw,30px);letter-spacing:-.025em;line-height:1.54;max-width:33ch}
 .market-demo{min-width:0}
 .market-switch{display:flex;gap:28px}

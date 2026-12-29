@@ -178,8 +178,7 @@ html:has(.intro[open]){overflow:hidden}
 .name-line:nth-child(2){width:var(--last-width);transform:translateX(calc(var(--progress) * 45%)) translateY(calc(var(--progress) * -40%))}
 .name-line>span{display:flex;width:max-content;transform-origin:left;scale:.811 1;margin-left:-.016em}
 .name-line:nth-child(2)>span{scale:.958 1}
-.name-line b{display:block;position:relative;overflow:clip;overflow-clip-margin:.02em;font-weight:400;transform-origin:50% 80%;transition:transform .58s var(--ease)}
-.name-line b{color:var(--ink)}
+.name-line .type-glyph{color:var(--ink)}
 .portrait{
   position:absolute;top:var(--head-top);left:52.8%;
   width:var(--head-size);

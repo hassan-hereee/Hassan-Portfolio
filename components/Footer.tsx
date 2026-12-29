@@ -3,6 +3,7 @@ import Link from "next/link";
 import { email, navigation, socials } from "@/lib/site";
 import { BackToTop, CopyEmail } from "./Shell";
 import { Particles } from "./Particles";
+import { ParticleType } from "./ParticleType";
 import { Mark } from "./Identity";
 import { Waves } from "./Waves";
 
@@ -15,7 +16,7 @@ export function Footer() {
           <div>
             <h2>
               <Link href="/contact">
-                Let’s talk <ArrowUpRight aria-hidden="true" />
+                <ParticleType>Let’s talk</ParticleType> <ArrowUpRight aria-hidden="true" />
               </Link>
             </h2>
             <p>Have a project in mind or a role on your team?</p>

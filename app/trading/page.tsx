@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { meta } from "@/lib/site";
+import { ParticleType } from "@/components/ParticleType";
 import { playbooks, daily } from "@/data/trading";
 import { Explorer, Risk, DecisionTree } from "@/components/Trading";
 import { PageTitle } from "@/components/PageTitle";
@@ -41,7 +42,7 @@ export default function TradingPage() {
       <section className="contrast">
         <div className="wrap band">
           <div className="section-top">
-            <h2 className="title">The trading day</h2>
+          <h2 className="title"><ParticleType>The trading day</ParticleType></h2>
             <span className="mono">TradingView / MetaTrader 5</span>
           </div>
           <div className="duo daily">

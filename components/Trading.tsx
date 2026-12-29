@@ -2,6 +2,7 @@
 import { useState } from "react";
 import MarketChart from "./MarketChart";
 import { ScrollStage } from "./ScrollStage";
+import { ParticleType } from "./ParticleType";
 import Link from "next/link";
 import { ArrowUpRight, ArrowRight, ArrowLeft } from "lucide-react";
 import { playbooks, type Market } from "@/data/trading";
@@ -34,7 +35,7 @@ export function Explorer({
   return (
     <section className="explorer wrap band">
       <div className="section-top">
-        <h2 className="title">Strategy explorer</h2>
+        <h2 className="title"><ParticleType>Strategy explorer</ParticleType></h2>
         {switchable && (
           <div className="switch">
             {(["gbpusd", "xauusd"] as const).map((m) => (
@@ -211,7 +212,7 @@ export function Risk({ market }: { market?: Market }) {
   return (
     <section className="risk wrap band duo">
       <div>
-        <h2 className="title">Risk in R</h2>
+        <h2 className="title"><ParticleType>Risk in R</ParticleType></h2>
         <p>
           One R is the distance from entry to the initial stop. Drag the controls to see how a
           hypothetical reward changes relative to that distance.
@@ -263,7 +264,7 @@ export function TradingIntro(){
     <ScrollStage steps={2} onStep={i => select(i === 0 ? "gbpusd" : "xauusd")}>
     <div className="wrap market-grid">
       <div className="market-principle">
-        <h2 className="chapter">One setup<br/><span>a day</span></h2>
+        <h2 className="chapter"><ParticleType>One setup</ParticleType><br/><ParticleType>a day</ParticleType></h2>
         <p>I check GBPUSD first. If I take a trade in London, I’m done for the day. I only consider gold in New York if I stayed out of London.</p>
         <Link className="text-link" href="/trading">My trading process <ArrowUpRight size={20}/></Link>
       </div>
