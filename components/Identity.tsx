@@ -38,13 +38,3 @@ export function World() {
     </svg>
   );
 }
-
-export function Rosette() {
-  return (
-    <svg viewBox="-50 -50 100 100" className="rosette" fill="currentColor" aria-hidden="true">
-      {Array.from({ length: 12 }, (_, i) => (
-        <path key={i} transform={`rotate(${30 * i})`} d="M-6-48H7L3-7H-3Z" />
-      ))}
-    </svg>
-  );
-}

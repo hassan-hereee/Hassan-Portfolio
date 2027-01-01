@@ -7,43 +7,53 @@ const rings = 36;
 const points = 80;
 const {sin,cos,PI,abs}=Math;
 const tau=PI*2;
+const highs=[.45,.15,.31,.1,-.24,.02,-.03,-.35,-.61];
+// All 36 contours share the same sample angles. Cache their static geometry.
+const circle=Array.from({length:points},(_,n)=>{
+  const a=n/points*tau, c=cos(a), s=sin(a);
+  const edge=Math.max(abs(c),abs(s));
+  return {
+    a, c, s, edge, c2:cos(2*a), s2:sin(2*a),
+    shieldX:Math.sign(s)*Math.pow(abs(s),.66)*(.69+.19*c),
+    shieldY:-c*.89-.22*(1-c**4)+.21*s*s,
+    knotX:.34*(s+2*sin(2*a)), knotY:.34*(c-2*cos(2*a)), knotZ:-.36*sin(3*a),
+  };
+});
 
 // Each shape has the same number of closed contours. Morph corresponding
 // vertices in model space, then project the result with a moving camera.
-function vertex(mode:number, ring:number, n:number, t:number){
-  const a=n/points*tau;
+function vertex(out:Float64Array,mode:number, ring:number, n:number, t:number){
+  const p=circle[n];
   const f=ring/(rings-1);
   if(mode===0){
     // Four floating square plates with illuminated edges.
-    const r=.56+.16*(ring%9)/8;
-    const corner=r/Math.max(abs(cos(a)),abs(sin(a)));
+    const corner=(.56+.16*(ring%9)/8)/p.edge;
     const phase=Math.floor(ring/9);
-    return [corner*cos(a), (phase-1.5)*.39+.042*sin(t*2+phase)+(ring%9)*.009,corner*sin(a)];
-  }
-  if(mode===1){
+    out[0]=corner*p.c;
+    out[1]=(phase-1.5)*.39+.042*sin(t*2+phase)+(ring%9)*.009;
+    out[2]=corner*p.s;
+  }else if(mode===1){
     // Nine candlesticks. The narrow contours run along each wick.
     const i=Math.floor(ring/4);
-    const high=[.45,.15,.31,.1,-.24,.02,-.03,-.35,-.61][i];
     const h=.23+.13*sin(i*3+t*2);
     const stem=ring%4>1;
-    const angle=stem?a*2:a;
-    const x=(i-4)*.238+(stem?.007:.074)*Math.sign(cos(angle));
-    const y=high+sin(t*1.6+i*2)*.095+(h+(stem?.15:0))*Math.sign(sin(angle))*(stem?.92:.7);
-    const z=(ring%2===0?-1:1)*(stem?.009:.086)+.12*cos(.7*t+i*.65);
-    return [x,y,z];
-  }
-  if(mode===2){
+    out[0]=(i-4)*.238+(stem?.007:.074)*Math.sign(stem?p.c2:p.c);
+    out[1]=highs[i]+sin(t*1.6+i*2)*.095+(h+(stem?.15:0))*Math.sign(stem?p.s2:p.s)*(stem?.92:.7);
+    out[2]=(ring%2===0?-1:1)*(stem?.009:.086)+.12*cos(.7*t+i*.65);
+  }else if(mode===2){
     // Radiating security layers.
     const s=.14+.91*f;
-    const c=cos(a);
-    const x=Math.sign(sin(a))*Math.pow(abs(sin(a)),.66)*(.69+.19*c);
-    const y=-c*.89-.22*(1-Math.pow(abs(c),4))+.21*sin(a)**2;
-    return [x*s,y*s,.3*sin(PI*f+t*.7)+.13*cos(a*2)*s];
+    out[0]=p.shieldX*s;
+    out[1]=p.shieldY*s;
+    out[2]=.3*sin(PI*f+t*.7)+.13*p.c2*s;
+  }else{
+    // A trefoil traced by a bundle of parallel paths.
+    const phi=f*tau;
+    const r=.16+.03*sin(4*p.a+t*2);
+    out[0]=p.knotX+r*cos(phi);
+    out[1]=p.knotY+r*sin(phi);
+    out[2]=p.knotZ+r*sin(p.a+phi);
   }
-  // A trefoil traced by a bundle of parallel paths.
-  const phi=f*tau;
-  const r=.16+.03*sin(4*a+t*2);
-  return [.34*(sin(a)+2*sin(2*a))+r*cos(phi),.34*(cos(a)-2*cos(2*a))+r*sin(phi),-.36*sin(3*a)+r*sin(a+phi)]
 }
 
 export function ModeShape({mode}:{mode:number}){
@@ -57,6 +67,7 @@ export function ModeShape({mode}:{mode:number}){
     const ctx=el.getContext("2d");
     if(!ctx)return;
     const model=new Float32Array(points*rings*3);
+    const target=new Float64Array(3);
     let started=false,frame=0,visible=false,last=0,t=0;
     let dx=0,dy=0,tx=0,ty=0,spin=.48,tilt=.34;
     const canAnimate=motion&&!matchMedia("(prefers-reduced-motion:reduce)").matches;
@@ -91,7 +102,7 @@ export function ModeShape({mode}:{mode:number}){
       for(let i=0;i<rings;i++){
         c.beginPath();
         for(let j=0;j<points;j++){
-          const target=vertex(m,i,j,t);
+          vertex(target,m,i,j,t);
           const idx=(i*points+j)*3;
           for(let k=0;k<3;k++)model[idx+k]+=(target[k]-model[idx+k])*strength;
           const x=model[idx],y=model[idx+1],z=model[idx+2];

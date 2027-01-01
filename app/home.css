@@ -1,7 +1,4 @@
 :root{
-  --paper:#ece8df;
-  --type:#171715;
-  --accent:#c8ff00;
   --band:clamp(82px,8.8vw,185px);
 }
 .chapter{
@@ -36,10 +33,6 @@
 }
 @keyframes emerge{
   from{opacity:.12;transform:translateY(20px) scale(.94)}
-}
-@keyframes curtain-left{
-  from{clip-path:inset(0 0 0 100%)}
-  to{clip-path:inset(0)}
 }
 
 /* A single scroll links reading progress and the projected monogram. */
@@ -220,7 +213,6 @@ html:has(.project-preview[open]){overflow:hidden}
 .modes #mode-content{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:center;gap:5%;padding-top:4vw}
 .modes .mode-display{height:min(15vw,288px);margin:0}
 .modes .mode-display h2{font-size:min(12vw,241px);color:var(--mode)}
-.modes .mode-display .particles{width:100%}
 .folio .mode-copy{display:block}
 .folio .mode-copy p{font-size:clamp(20px,1.9vw,38px);letter-spacing:-.04em;line-height:1.4;margin:28px 0 24px;min-height:4.2em;color:var(--ink)}
 .folio .mode-copy a:hover{color:var(--mode)}

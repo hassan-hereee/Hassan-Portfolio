@@ -45,7 +45,7 @@ export function Particles({ label = "HI" }: { label?: string }) {
         const entering = !points.length;
         width = w;
         height = h;
-        pitch = Math.max(2, Math.ceil(w / 170));
+        pitch = Math.max(3, Math.round(w / (label === "HI" ? 48 : 76)));
         sizeCanvas(canvas, ctx, w, h);
         points = sampleInk(w, h, pitch, mask => {
           if (label === "HI") return drawMark(mask, w, h);
@@ -59,7 +59,7 @@ export function Particles({ label = "HI" }: { label?: string }) {
         });
         for (const p of points) {
           p.lime = label === "HI" ? p.x > w * .79 : p.x - p.y * .36 > w * .7;
-          if (entering) scatter(p, p.x, w, h, now, true);
+          if (entering) scatter(p, p.x, w, h, pitch, now, true);
         }
         canvas.toggleAttribute("data-painted", points.length > 0);
       }
@@ -68,14 +68,17 @@ export function Particles({ label = "HI" }: { label?: string }) {
 
     const disturb = (event: PointerEvent) => {
       if (!visible || (event.pointerType === "touch" && event.type !== "pointerdown")) return;
-      const radius = Math.min(width * .26, height * .61);
+      const radius = Math.min(width * .28, height * .68);
+      const { offsetX, offsetY } = event;
       const now = performance.now();
+      let changed = false;
       for (const p of points) {
-        if ((p.x - event.offsetX) ** 2 + (p.y - event.offsetY) ** 2 < radius ** 2) {
-          scatter(p, event.offsetX, width, height, now);
+        if ((p.x - offsetX) ** 2 + (p.y - offsetY) ** 2 < radius ** 2) {
+          scatter(p, offsetX, width, height, pitch, now);
+          changed = true;
         }
       }
-      if (!frame) frame = requestAnimationFrame(paint);
+      if (changed && !frame) frame = requestAnimationFrame(paint);
     };
 
     const view = new IntersectionObserver(([entry]) => {

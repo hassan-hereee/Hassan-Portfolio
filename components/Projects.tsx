@@ -66,6 +66,7 @@ function Clip({ project }: { project: Project }) {
         muted
         playsInline
         controls
+        {...{ loading: "lazy" }}
         preload="none"
         onLoadedMetadata={e => setDuration(e.currentTarget.duration)}
         onTimeUpdate={e => { if (started) setTime(e.currentTarget.currentTime); }}

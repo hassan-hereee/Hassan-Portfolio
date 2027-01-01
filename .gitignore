@@ -7,6 +7,7 @@ node_modules/
 next-env.d.ts
 .taste-skill/
 .impeccable/
+.superpowers/
 playwright-report/
 test-results/
 .qa/

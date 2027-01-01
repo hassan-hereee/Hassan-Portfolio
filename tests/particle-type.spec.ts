@@ -31,6 +31,27 @@ async function settled(canvas: Locator) {
   return ink(canvas);
 }
 
+// Measure the visible width of a tile between gaps, in CSS pixels.
+async function tileWidth(canvas: Locator) {
+  return canvas.evaluate((el: HTMLCanvasElement) => {
+    const { width, height } = el;
+    const pixels = el.getContext("2d")!.getImageData(0, 0, width, height).data;
+    const runs: number[] = [];
+    for (let y = 0; y < height; y += 2) {
+      let length = 0;
+      for (let x = 0; x < width; x++) {
+        if (pixels[(y * width + x) * 4 + 3] >= 160) length++;
+        else if (length) {
+          runs.push(length);
+          length = 0;
+        }
+      }
+    }
+    runs.sort((a, b) => a - b);
+    return (runs[Math.floor(runs.length / 2)] || 0) * el.clientWidth / width;
+  });
+}
+
 async function finishEntrance(el: Locator) {
   // In WebKit the CSS entrance can finish before React installs pointer listeners.
   if (await el.page().evaluate(() => matchMedia("(prefers-reduced-motion: no-preference)").matches)) {
@@ -66,6 +87,7 @@ test("the touched letter breaks up, falls and turns solid again without shifting
   const original = await title.boundingBox();
   await letter.hover({ timeout: 2500 });
   const film = title.locator("canvas");
+  await expect.poll(() => tileWidth(film), { intervals: [35], timeout: 700 }).toBeGreaterThanOrEqual(8);
   await expect(letter).toHaveCSS("opacity", "0");
   await expect(title.locator(".type-glyph").last()).toHaveCSS("opacity", "1");
   await expect.poll(async () => {
@@ -155,6 +177,7 @@ for (const [subject, selector] of [
     const canvas = page.locator(selector);
     await canvas.evaluate(el => el.scrollIntoView({ block: "center", behavior: "instant" }));
     const original = await settled(canvas);
+    expect(await tileWidth(canvas)).toBeGreaterThanOrEqual(6);
     const bounds = (await canvas.boundingBox())!;
     await page.mouse.move(bounds.x + bounds.width * .31, bounds.y + bounds.height * .5);
     await expect.poll(async () => (await ink(canvas)).floor, {

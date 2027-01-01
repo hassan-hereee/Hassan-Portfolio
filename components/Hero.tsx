@@ -112,7 +112,9 @@ export function Hero() {
       <Lettering/>
       <div className="portrait" aria-hidden="true">
         <div className="person">
-          <Image src="/images/hassan-cutout.webp" width={2304} height={1840} unoptimized alt="" fetchPriority="high" loading="eager"/>
+          <Image src="/images/hassan-cutout.webp" width={2304} height={1840} alt=""
+            sizes="(max-width: 760px) min(143vw, 740px), min(65vw, 1440px)"
+            quality={90} fetchPriority="high" loading="eager"/>
         </div>
       </div>
     </div>

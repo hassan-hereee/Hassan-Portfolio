@@ -20,7 +20,7 @@ export default function About() {
       </div>
       <div className="duo">
         <Image
-          unoptimized
+          sizes="(max-width: 760px) 90vw, min(42vw, 820px)"
           width={1200}
           height={2131}
           src="/images/hassan-about.webp"

@@ -13,7 +13,7 @@ function createSurface(host: HTMLElement, onClear: () => void) {
   const style = getComputedStyle(host);
   const size = parseFloat(style.fontSize);
   const line = parseFloat(style.lineHeight);
-  const pitch = Math.max(1.4, size / 48);
+  const pitch = Math.max(3, Math.round(size / 15));
   const pad = Math.ceil(size * .18);
   const w = host.offsetWidth, h = host.offsetHeight;
   const width = w + pad * 2, height = h + pad;
@@ -48,7 +48,7 @@ function createSurface(host: HTMLElement, onClear: () => void) {
     ctx.clearRect(0, 0, width, height);
     for (const [el, { points, top, start }] of active) {
       // Blend back to the original antialiased glyph over the last few frames.
-      const fade = Math.min(1, Math.max(0, (now - start - 1090) / 200));
+      const fade = Math.min(1, Math.max(0, (now - start - 1140) / 180));
       ctx.save();
       ctx.translate(0, top);
       ctx.globalAlpha = 1 - fade;
@@ -83,7 +83,7 @@ function createSurface(host: HTMLElement, onClear: () => void) {
     for (const p of points) {
       p.x += x;
       p.lime = lime;
-      scatter(p, x + advance / 2, width, line + pad, start);
+      scatter(p, x + advance / 2, width, line + pad, pitch, start);
     }
     if (!active.size) {
       host.append(canvas);

@@ -72,7 +72,7 @@ export function Work({ placement = "home" }: { placement?: "home" | "projects" |
   const blockClick=useRef(false);
   const rows=useRef<HTMLDivElement>(null);
   // Scroll walks the active row so the sticky stage cycles hands-free.
-  const pick=useScrollIndex(rows, projects.length, follow, "top 70%", "bottom 55%", i=>choose(i,home?"work":"gallery"));
+  const pick=useScrollIndex(rows, projects.length, follow, i=>choose(i,home?"work":"gallery"));
   const change=(next:number,dir=next-index)=>{
     if(next===index)return;
     turn(Math.sign(dir));

@@ -4,11 +4,13 @@ type Flight = {
   fall: number;
   landX: number;
   floor: number;
-  lift: number;
+  spin: number;
   rise: number;
 };
 
 export type Grain = { x: number; y: number; lime: boolean; flight?: Flight };
+
+const tileSize = (pitch: number) => Math.max(2, Math.round(pitch * .82));
 
 // Read one pixel per grain. The animation surface itself is never read back.
 export function sampleInk(
@@ -41,61 +43,68 @@ export function sizeCanvas(canvas: HTMLCanvasElement, ctx: CanvasRenderingContex
   ctx.setTransform(canvas.width / w, 0, 0, canvas.height / h, 0, 0);
 }
 
-export function scatter(p: Grain, origin: number, w: number, h: number, now: number, entering = false) {
+export function scatter(p: Grain, origin: number, w: number, h: number, pitch: number, now: number, entering = false) {
   if (p.flight && !p.flight.entering) return;
-  const drift = (Math.random() - .5) * h * .92;
-  const impulse = Math.max(-.23, Math.min(.23, (p.x - origin) / h * .7));
+  const size = tileSize(pitch);
+  const impulse = Math.max(-.26, Math.min(.26, (p.x + size / 2 - origin) / h));
+  const drift = (Math.random() - .5 + impulse) * h;
   const depth = Math.random();
-  const floor = h * (.925 + depth * .048);
-  const fall = 180 + 225 * Math.sqrt(Math.max(0, 1 - p.y / h)) + Math.random() * 78;
-  const rise = fall + 230 + depth * 105;
+  const floor = h - size - 1 - depth * h * .046;
+  const fall = 100 + 390 * Math.sqrt(Math.max(0, (floor - p.y) / h));
+  const rise = 700 + depth * 100;
   p.flight = {
     entering,
-    start: entering ? now - rise + p.x / w * 175 : now,
+    start: entering ? now - rise + p.x / w * 175 : now + Math.random() * 50,
     fall, rise, floor,
-    lift: Math.min(p.y * .9, h * (.045 + Math.random() * .14)),
-    landX: Math.max(1, Math.min(w - 4, p.x + drift + impulse * h)),
+    spin: Math.sign(drift) * (1 + Math.floor(Math.random() * 3)) * Math.PI / 2,
+    landX: Math.max(1, Math.min(w - size - 1, p.x + drift)),
   };
 }
 
-// Absolute time keeps the throw, two small rebounds and return consistent at
-// 60/120 Hz. A stationary pointer cannot hold the letters apart.
+// Use elapsed time so a throw runs at the same speed on 60 and 120 Hz displays.
 export function paintGrains(ctx: CanvasRenderingContext2D, points: Grain[], pitch: number, now: number) {
   let moving = false;
-  const cell = Math.max(1.5, pitch * .8);
+  const size = tileSize(pitch);
   for (const p of points) {
     let { x, y } = p;
-    let size = cell;
+    let angle = 0;
     const f = p.flight;
     if (f) {
-      const age = now - f.start;
-      const back = (age - f.rise) / 510;
+      const age = Math.max(0, now - f.start);
+      const back = (age - f.rise) / 470;
       if (back >= 1) {
         p.flight = undefined;
       } else {
         moving = true;
         if (back < 0) {
-          const t = Math.max(0, age / f.fall);
-          const slide = Math.min(1, age / f.rise);
+          const t = age / f.fall;
+          const slide = Math.min(1, age / (f.fall + 170));
           x += (f.landX - x) * slide * (2 - slide);
           if (t < 1) {
-            y += (f.floor - y) * t * t - f.lift * 4 * t * (1 - t);
+            y += (f.floor - y) * t * t;
+            angle = f.spin * t;
           } else {
-            const bounce = Math.min(1, (age - f.fall) / 220);
-            y = f.floor - (f.floor - y) * .15 * Math.abs(Math.sin(bounce * Math.PI * 2)) * (1 - bounce);
+            const bounce = Math.min(1, (age - f.fall) / 210);
+            y = f.floor - (f.floor - y) * .17 * Math.abs(Math.sin(bounce * Math.PI * 2)) * (1 - bounce);
           }
-          size *= 1 - slide * .28;
         } else {
           const t = back * back * (3 - 2 * back);
           x += (f.landX - x) * (1 - t) * (1 - t);
           y += (f.floor - y) * (1 - t);
-          size *= .72 + .28 * t;
+          angle = -f.spin * t * (1 - t);
         }
       }
     }
-    const glint = f && !f.entering && f.rise - f.fall < 249 && now - f.start < f.rise + 255;
+    const glint = f && !f.entering && f.rise < 721 && now - f.start < f.rise + 245;
     ctx.fillStyle = p.lime || glint ? "#c8ff00" : "#ffffff";
+    if (angle) {
+      ctx.save();
+      ctx.translate(x + size / 2, y + size / 2);
+      ctx.rotate(angle);
+      x = y = -size / 2;
+    }
     ctx.fillRect(x, y, size, size);
+    if (angle) ctx.restore();
   }
   return moving;
 }
