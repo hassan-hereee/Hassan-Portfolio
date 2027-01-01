@@ -1,4 +1,5 @@
 import { ModeShape } from "./ModeShape";
+import { ParticleType } from "./ParticleType";
 import { TraceLine } from "./Signal";
 import { Waves } from "./Waves";
 
@@ -18,11 +19,7 @@ export function PageTitle({ title, form }: {
       </div>
       <h1 className="display" aria-label={title}>
         {title.split("\n").map(line => (
-          <span className="title-line" aria-hidden="true" key={line}>
-            {Array.from(line, (ch, i) => (
-              <span key={i} style={{ animationDelay: `${i * 22}ms` }}>{ch}</span>
-            ))}
-          </span>
+          <ParticleType title key={line}>{line}</ParticleType>
         ))}
       </h1>
     </>

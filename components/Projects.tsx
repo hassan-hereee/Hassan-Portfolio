@@ -18,6 +18,7 @@ import {
 import { projects, screen, type Project } from "@/data/projects";
 import { useMotionEnabled } from "./Motion";
 import { ScrollStage } from "./ScrollStage";
+import { ParticleType } from "./ParticleType";
 
 function Clip({ project }: { project: Project }) {
   const ref = useRef<HTMLVideoElement>(null);
@@ -65,6 +66,7 @@ function Clip({ project }: { project: Project }) {
         muted
         playsInline
         controls
+        {...{ loading: "lazy" }}
         preload="none"
         onLoadedMetadata={e => setDuration(e.currentTarget.duration)}
         onTimeUpdate={e => { if (started) setTime(e.currentTarget.currentTime); }}
@@ -140,7 +142,7 @@ export function Films({home=false}:{home?:boolean}) {
         row.scrollTo({ left: (row.scrollWidth - row.clientWidth) * index / (projects.length - 1) });
       }}>
       <div className="section-top wrap">
-        <h2 className={home?"chapter":"title"}>{home?"Product films":"In motion"}</h2>
+        <h2 className={home?"chapter":"title"}><ParticleType>{home?"Product films":"In motion"}</ParticleType></h2>
         <div className="flex gap-2">
           <button className="icon-btn" aria-label="Previous film" onClick={() => move(-1)}>
             <ArrowLeft />

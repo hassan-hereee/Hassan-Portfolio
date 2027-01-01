@@ -1,8 +1,6 @@
 "use client";
 
 import { type RefObject, useEffect, useRef } from "react";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useMotionEnabled } from "./Motion";
 
 /**
@@ -13,35 +11,44 @@ export function useScrollIndex(
   ref: RefObject<HTMLElement | null>,
   count: number,
   setIndex: (i: number) => void,
-  start = "top 62%",
-  end = "bottom 58%",
-  manual = setIndex,
+  manual: (i: number) => void,
 ) {
   const motion = useMotionEnabled();
   const pickedAt = useRef<number | null>(null);
   useEffect(() => {
     const el = ref.current;
     if (!motion || !el || count < 2 || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    gsap.registerPlugin(ScrollTrigger);
-    const trigger = ScrollTrigger.create({
-      trigger: el,
-      start,
-      end,
-      onUpdate(self) {
-        if (document.querySelector("dialog[open]")) return;
-        if (pickedAt.current !== null) {
-          // A jump back to the hero must keep its shared project link intact.
-          if (!self.isActive) return;
-          if (Math.abs(window.scrollY - pickedAt.current) < Math.max(72, innerHeight * .14)) return;
-          pickedAt.current = null;
-        }
-        if (el.querySelector('[role="tab"]:focus-visible')) return;
-        const i = Math.min(count - 1, Math.floor(self.progress * count));
-        setIndex(i);
-      },
+    let last = -1;
+    const update = () => {
+      const { top, height } = el.getBoundingClientRect();
+      // From the top row at 70% to the last row at 55% of the viewport.
+      const progress = (innerHeight * .7 - top) / (height + innerHeight * .15);
+      if (pickedAt.current !== null) {
+        if (progress <= 0 || progress >= 1 || Math.abs(scrollY - pickedAt.current) < Math.max(72, innerHeight * .14)) return;
+        pickedAt.current = null;
+        last = -1;
+      }
+      const index = Math.max(0, Math.min(count - 1, Math.floor(progress * count)));
+      if (index === last || document.querySelector("dialog[open]") || el.querySelector('[role="tab"]:focus-visible')) return;
+      last = index;
+      setIndex(index);
+    };
+    const stop = () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return stop();
+      update();
+      window.addEventListener("scroll", update, { passive: true });
+      window.addEventListener("resize", update);
     });
-    return () => trigger.kill();
-  }, [motion, count, start, end, ref, setIndex]);
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+      stop();
+    };
+  }, [motion, count, ref, setIndex]);
   return (index: number) => {
     pickedAt.current = window.scrollY;
     manual(index);

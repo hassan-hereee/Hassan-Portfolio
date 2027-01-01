@@ -18,25 +18,31 @@ export function Manifesto(){
     const section=root.current!;
     const host=section.querySelector<HTMLElement>(".sculpture")!;
     let disposed=false;
-    let release:(()=>void)|undefined,update:((v:number)=>void)|undefined,disposeArt:(()=>void)|undefined;
+    let art: ReturnType<typeof import("./sculpture").buildSculpture>;
+    const animations: Animation[] = [];
     async function start(){
-      const {gsap}=await import("gsap");
-      if(disposed)return;
-      const context=gsap.context(()=>{
-        const timeline=gsap.timeline({paused:true});
-        timeline.fromTo(".words span",{color:"#939393"},{color:(i:number)=>i===11||i===14||i===18?"#c8ff00":"#ffffff",stagger:.06,duration:.2,ease:"none"})
-          .fromTo(".bearing",{rotate:-35,scale:.85},{rotate:68,scale:1.04,ease:"none",duration:1.5},0);
-        render.current=value=>{timeline.progress(value);update?.(value)};
-        render.current(progress.current);
-      },section);
-      release=()=>context.revert();
+      section.querySelectorAll(".words span").forEach((word, i) => {
+        const color = [11, 14, 18].includes(i) ? "#c8ff00" : "#fff";
+        animations.push(word.animate({ color: ["#939393", color] }, {
+          delay: i * 60, duration: 200, fill: "both",
+        }));
+      });
+      animations.push(section.querySelector(".bearing")!.animate({
+        transform: ["rotate(-35deg) scale(.85)", "rotate(68deg) scale(1.04)"],
+      }, { duration: 1500, fill: "both" }));
+      // Drive the words and the monogram from the sticky section's progress.
+      for (const animation of animations) animation.pause();
+      render.current = value => {
+        for (const animation of animations) animation.currentTime = value * 1500;
+        art?.draw(value);
+      };
+      render.current(progress.current);
       if((navigator.hardwareConcurrency||4)<4 || !window.WebGL2RenderingContext ||
         !HTMLCanvasElement.prototype.transferControlToOffscreen)return;
       const artModule=await import("./sculpture").catch(()=>null);
       if(disposed || !artModule)return;
-      const art=artModule.buildSculpture(host);
-      if(!art)return;
-      disposeArt=art.dispose;update=art.draw;update(progress.current);
+      art=artModule.buildSculpture(host);
+      art?.draw(progress.current);
     }
     const observer=new IntersectionObserver(([entry])=>{
       if(!entry.isIntersecting||!entry.intersectionRect.height)return;
@@ -52,7 +58,9 @@ export function Manifesto(){
       disposed=true;
       render.current=null;
       intro?.removeEventListener("close",watch);
-      observer.disconnect();release?.();disposeArt?.();
+      observer.disconnect();
+      for (const animation of animations) animation.cancel();
+      art?.dispose();
     }
   },[motion]);
   return <section className="manifesto" id="principles" ref={root}>

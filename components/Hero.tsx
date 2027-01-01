@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { projects, screen } from "@/data/projects";
 import { Waves } from "./Waves";
 import { useMotionEnabled } from "./Motion";
+import { ParticleType } from "./ParticleType";
 import { LocalTime } from "./Shell";
 import { ProjectPreview } from "./Work";
 import { useProjectSelection } from "./ProjectSelection";
@@ -56,7 +57,7 @@ function Lettering(){
     <h1 aria-label="Hassan Irfan">
       {["Hassan","Irfan"].map(word => (
         <span key={word} className="name-line" aria-hidden="true">
-          <span>{[...word].map((letter, i) => <b key={i}>{letter}</b>)}</span>
+          <ParticleType>{word}</ParticleType>
         </span>
       ))}
     </h1>
@@ -69,7 +70,6 @@ export function Hero() {
   useEffect(()=>{
     if(!motion || matchMedia("(prefers-reduced-motion:reduce)").matches)return;
     const section=hero.current!;
-    const chars=Array.from(section.querySelectorAll<HTMLElement>("h1 b"));
     const scene=section.querySelector<HTMLElement>(".hero-art")!;
     let frame=0, x=-1000,y=-1000, dx=0,dy=0,zoom=0;
     let movePending=false;
@@ -79,17 +79,10 @@ export function Hero() {
       if(bounds.bottom<0||bounds.top>innerHeight)return;
       const progress=Math.max(0,Math.min(1,-bounds.top/bounds.height));
       if(movePending){
-        const rectangles=chars.map(el=>el.getBoundingClientRect());
         dx=x<0?0:x/bounds.width-.5;
         dy=y<0?0:(y-bounds.top)/bounds.height-.5;
         scene.style.setProperty("--dx",String(dx));
         scene.style.setProperty("--dy",String(dy));
-        chars.forEach((el,i)=>{
-          const r=rectangles[i];
-          const d=Math.hypot(x-r.left-r.width/2,y-r.top-r.height/2);
-          const a=Math.max(0,1-d/Math.max(145,r.height*.92));
-          el.style.transform=a?"translateY("+(-15*a)+"px) scaleY("+(1+.074*a)+")":"";
-        });
         movePending=false;
       }
       if(zoom!==progress){
@@ -108,7 +101,7 @@ export function Hero() {
     window.addEventListener("scroll",refresh,{passive:true});
     refresh();
     return ()=>{cancelAnimationFrame(frame);section.removeEventListener("pointermove",move);section.removeEventListener("pointerleave",reset);window.removeEventListener("scroll",refresh);
-      scene.style.removeProperty("--dx");scene.style.removeProperty("--dy");section.style.removeProperty("--progress");chars.forEach(el=>el.style.removeProperty("transform"));
+      scene.style.removeProperty("--dx");scene.style.removeProperty("--dy");section.style.removeProperty("--progress");
     }
   },[motion]);
 
@@ -119,7 +112,9 @@ export function Hero() {
       <Lettering/>
       <div className="portrait" aria-hidden="true">
         <div className="person">
-          <Image src="/images/hassan-cutout.webp" width={2304} height={1840} unoptimized alt="" fetchPriority="high" loading="eager"/>
+          <Image src="/images/hassan-cutout.webp" width={2304} height={1840} alt=""
+            sizes="(max-width: 760px) min(143vw, 740px), min(65vw, 1440px)"
+            quality={90} fetchPriority="high" loading="eager"/>
         </div>
       </div>
     </div>

@@ -12,12 +12,11 @@ import {
   ChartNoAxesCombined,
   PenTool,
 } from "lucide-react";
-import { motion, MotionConfig } from "motion/react";
 import Link from "next/link";
 import { Particles } from "./Particles";
 import { ModeShape } from "./ModeShape";
-import { useMotionEnabled } from "./Motion";
 import { ScrollStage } from "./ScrollStage";
+import { ParticleType } from "./ParticleType";
 
 const modes = [
   {
@@ -52,64 +51,57 @@ const modes = [
 
 export function Modes() {
   const [index, pick] = useState(0);
-  const enabled=useMotionEnabled();
   const mode = modes[index];
   return (
-    <MotionConfig reducedMotion={enabled?"user":"always"}>
-      <section className={"modes mode-" + index} aria-label="Four operating modes">
-        <ScrollStage steps={modes.length} onStep={pick}>
+    <section className={"modes mode-" + index} aria-label="Four operating modes">
+      <ScrollStage steps={modes.length} onStep={pick}>
         <div className="wrap">
-        <div className="tabs" role="tablist" aria-label="Areas of focus">
-          {modes.map(({ name, icon: Icon }, i) => (
-            <button
-              key={name}
-              role="tab"
-              aria-selected={i === index}
-              aria-controls="mode-content"
-              id={"mode-" + i}
-              tabIndex={i === index ? 0 : -1}
-              onClick={() => pick(i)}
-              onKeyDown={(e) => {
-                const k = e.key,
-                  next =
-                    k === "ArrowRight"
-                      ? (i + 1) % 4
-                      : k === "ArrowLeft"
-                        ? (i + 3) % 4
-                        : k === "Home"
-                          ? 0
-                          : k === "End"
-                            ? 3
-                            : -1;
-                if (next < 0) return;
-                e.preventDefault();
-                pick(next);
-                document.getElementById("mode-" + next)?.focus();
-              }}
-            >
-              <Icon size={19} />
-              {name}
-              {i === index && <motion.span layoutId="tab" transition={{ duration: 0.35 }} />}
-            </button>
-          ))}
-        </div>
-        <div id="mode-content" role="tabpanel" aria-labelledby={"mode-"+index} tabIndex={0}>
-          <div className="mode-details">
-            <div className="mode-display">
-              <h2>{mode.name}</h2>
-              <Particles key={mode.name} label={mode.name.toUpperCase()}/>
-            </div>
-            <div className="mode-copy" key={index}>
-              <p>{mode.copy}</p>
-              <Link className="text-link" href={mode.to}>{mode.action} <ArrowUpRight size={18}/></Link>
-            </div>
+          <div className="tabs" role="tablist" aria-label="Areas of focus">
+            {modes.map(({ name, icon: Icon }, i) => (
+              <button
+                key={name}
+                role="tab"
+                aria-selected={i === index}
+                aria-controls="mode-content"
+                id={"mode-" + i}
+                tabIndex={i === index ? 0 : -1}
+                onClick={() => pick(i)}
+                onKeyDown={e => {
+                  const count = modes.length;
+                  let next;
+                  switch (e.key) {
+                    case "ArrowRight": next = (i + 1) % count; break;
+                    case "ArrowLeft": next = (i + count - 1) % count; break;
+                    case "Home": next = 0; break;
+                    case "End": next = count - 1; break;
+                    default: return;
+                  }
+                  e.preventDefault();
+                  pick(next);
+                  document.getElementById("mode-" + next)?.focus();
+                }}
+              >
+                <Icon size={19} />
+                {name}
+              </button>
+            ))}
           </div>
-          <div className="mode-object"><ModeShape mode={index}/></div>
+          <div id="mode-content" role="tabpanel" aria-labelledby={"mode-" + index} tabIndex={0}>
+            <div className="mode-details">
+              <div className="mode-display">
+                <h2>{mode.name}</h2>
+                <Particles key={mode.name} label={mode.name.toUpperCase()} />
+              </div>
+              <div className="mode-copy" key={index}>
+                <p>{mode.copy}</p>
+                <Link className="text-link" href={mode.to}>{mode.action} <ArrowUpRight size={18} /></Link>
+              </div>
+            </div>
+            <div className="mode-object"><ModeShape mode={index} /></div>
+          </div>
         </div>
-        </div>
-        </ScrollStage>
-      </section>
-    </MotionConfig>
+      </ScrollStage>
+    </section>
   );
 }
 
@@ -146,7 +138,7 @@ export function Architecture({ home = false }: { home?: boolean }) {
   return (
     <section className="band wrap home-tech">
       <div className="section-top">
-        <h2 className={home?"chapter":"title"}>{home?"How it’s built":"The stack"}</h2>
+        <h2 className={home?"chapter":"title"}><ParticleType>{home?"How it’s built":"The stack"}</ParticleType></h2>
         {home && (
           <Link className="text-link" href="/development">
             Development <ArrowUpRight size={19} />

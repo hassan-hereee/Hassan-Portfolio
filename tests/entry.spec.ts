@@ -27,6 +27,33 @@ test("a slow hydration cannot hold the viewer on the opening screen", async ({ p
   await expectUnlocked(page);
 });
 
+test("a phone can load both portraits without the full desktop originals", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const [route, selector] of [["/#main", ".person img"], ["/about", ".about img"]]) {
+    await page.goto(route);
+    const photo = await page.locator(selector).evaluate(async (img: HTMLImageElement) => {
+      await img.decode();
+      return { selected: img.currentSrc, original: img.src, width: img.naturalWidth, display: img.clientWidth };
+    });
+    expect(photo.selected).not.toBe(photo.original);
+    expect(photo.width).toBeGreaterThanOrEqual(photo.display - 1);
+  }
+});
+
+test("opening the homepage defers distant film posters until the reel approaches", async ({ page }) => {
+  test.skip(!await page.evaluate(() => "loading" in HTMLVideoElement.prototype), "Browser lacks lazy video loading");
+  const requested = new Set<string>();
+  page.on("request", request => requested.add(new URL(request.url()).pathname));
+  await page.goto("/#main");
+  // The first project also supplies the hero thumbnail.
+  const video = page.locator(".reel video").last();
+  const poster = (await video.getAttribute("poster"))!;
+  await expect(page.locator(".modes .scroll-scene")).toHaveAttribute("data-pinned", "");
+  expect(requested.has(poster)).toBe(false);
+  await video.evaluate(el => el.scrollIntoView({ block: "center", behavior: "instant" }));
+  await expect.poll(() => requested.has(poster)).toBe(true);
+});
+
 test("fresh load and resize avoid screen-sized readbacks and offscreen WebGL", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.addInitScript(() => {

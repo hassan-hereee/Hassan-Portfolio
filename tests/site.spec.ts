@@ -61,13 +61,12 @@ for (const path of routes) {
           path: ".qa/routes/" + (path.slice(1).replace("/", "-") || "home") + width + ".png",
         });
     }
-    expect(
-      await page
-        .locator("img")
-        .evaluateAll((images) =>
-          images.filter((i) => !(i as HTMLImageElement).naturalWidth).map((i) => i.getAttribute("src")),
-        ),
-    ).toEqual([]);
+    // A responsive image can request a larger source on the last resize.
+    await expect.poll(() => page.evaluate(() =>
+      Array.from(document.images)
+        .filter(img => !img.complete || !img.naturalWidth)
+        .map(img => img.currentSrc || img.src),
+    )).toEqual([]);
     const issues = (
       await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze()
     ).violations;

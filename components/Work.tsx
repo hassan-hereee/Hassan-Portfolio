@@ -8,6 +8,7 @@ import { projects, screen, type Project } from "@/data/projects";
 import { useMotionEnabled } from "./Motion";
 import { Compare, PuzzleDiagram, Walkthrough } from "./Projects";
 import { useScrollIndex } from "./scroll-index";
+import { ParticleType } from "./ParticleType";
 import { useProjectSelection } from "./ProjectSelection";
 
 export function ProjectPreview({ project, compact = false }: { project: Project; compact?: boolean }) {
@@ -71,7 +72,7 @@ export function Work({ placement = "home" }: { placement?: "home" | "projects" |
   const blockClick=useRef(false);
   const rows=useRef<HTMLDivElement>(null);
   // Scroll walks the active row so the sticky stage cycles hands-free.
-  const pick=useScrollIndex(rows, projects.length, follow, "top 70%", "bottom 55%", i=>choose(i,home?"work":"gallery"));
+  const pick=useScrollIndex(rows, projects.length, follow, i=>choose(i,home?"work":"gallery"));
   const change=(next:number,dir=next-index)=>{
     if(next===index)return;
     turn(Math.sign(dir));
@@ -80,7 +81,7 @@ export function Work({ placement = "home" }: { placement?: "home" | "projects" |
   return <section className="project-index work" id="work" aria-label="Selected work">
     <div className="wrap">
       {placement !== "projects" && <div className="work-title">
-        <h2 className={home ? "chapter" : "title"}>Selected work</h2>
+          <h2 className={home ? "chapter" : "title"}><ParticleType>Selected work</ParticleType></h2>
         <Link className="text-link" href="/projects">All projects <ArrowUpRight size={20}/></Link>
       </div>}
       <div className="showcase">

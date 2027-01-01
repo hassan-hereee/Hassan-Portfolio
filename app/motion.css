@@ -33,13 +33,27 @@
 .head-art[data-form=stack] + .display { font-size: min(11.6vw, 222px); }
 .head-art[data-form=shield] + .display { font-size: min(12.2vw, 232px); }
 .page-head .display { width: fit-content; }
+.particle-type {
+  position: relative;
+  display: inline-block;
+  vertical-align: top;
+  max-width: 100%;
+}
+.name-line .particle-type { max-width: none; }
+.particle-type > canvas {
+  position: absolute;
+  top: 0;
+  max-width: none;
+  pointer-events: none;
+}
 .title-line {
   display: block;
   white-space: pre;
   overflow: clip;
   overflow-clip-margin: .025em;
 }
-.title-line > span { display: inline-block; transform-origin: 50% 100%; }
+.title-line:has(canvas) { overflow: visible; }
+.title-line > .type-glyph { display: inline-block; transform-origin: 50% 100%; }
 .contact .head-art .waves {
   inset: 0 max(-10%, calc(-1 * var(--gutter))) 0 calc(-1 * var(--gutter));
   mask-image: linear-gradient(90deg, #0001, #000c 78%, transparent);
@@ -201,10 +215,21 @@
 }
 
 @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
-  .title-line > span { animation: set-type .68s var(--ease) backwards; }
-  .title-line + .title-line { animation: chapter-up .74s .09s var(--ease) backwards; }
+  /* The title and illustration use the same direction of travel. */
+  .head-art[data-form=knot] + .display { --type-in: project-frame; }
+  .head-art[data-form=stack] + .display { --type-in: stack-type; }
+  .head-art[data-form=candles] + .display { --type-in: plot-type; }
+  .head-art[data-form=shield] + .display { --type-in: portrait-type; }
+  .head-art[data-form=trace] + .display { --type-in: trace-type; }
+  .title-line > .type-glyph { animation: var(--type-in, reply-type) .68s var(--ease) backwards; }
+  .title-line + .title-line { animation: chapter-up .74s .12s var(--ease) backwards; }
+  .head-art[data-form=stack] + .display .type-glyph:nth-child(even) { --layer: -102%; }
+  .head-art[data-form=candles] + .display .type-glyph:nth-child(3n+2) { transform-origin: 50% 0; }
   .head-art .waves { animation: reveal-waves .88s .1s var(--ease) backwards; }
   .head-shape { animation: resolve-shape .94s var(--ease) backwards; }
+  .head-art[data-form=candles] .head-shape { animation: chart-scan .9s .08s var(--ease) backwards; }
+  .head-art[data-form=stack] .head-shape { animation: open-frame .84s .08s var(--ease) backwards; }
+  .head-art[data-form=trace] .head-shape { animation: rise .5s var(--ease) backwards; }
   .head-shape .trace-path { stroke-dasharray: 1; animation: trace-curve 1.2s .14s var(--ease) backwards; }
   .page-head > p, .page-head .disclaimer, .page-head .email-row, .page-head > a:last-child {
     animation: rise .62s .19s var(--ease) backwards;
@@ -245,8 +270,27 @@
   .contact .location { animation: rise .58s .25s var(--ease) backwards; }
 }
 
-@keyframes set-type {
-  from { transform: translateY(108%) skewY(7deg) scaleY(.81); }
+@keyframes project-frame {
+  from { clip-path: inset(50% 0); transform: translateY(12%) scale(.94); }
+  to { clip-path: inset(-5%); }
+}
+@keyframes stack-type {
+  from { transform: translateY(var(--layer, 102%)) scaleY(.84); }
+}
+@keyframes plot-type {
+  from { transform: scaleY(.02); }
+  55% { transform: scaleY(1.035); }
+}
+@keyframes portrait-type {
+  from { clip-path: inset(0 0 100%); transform: translateY(-9%); }
+  to { clip-path: inset(-5%); }
+}
+@keyframes trace-type {
+  from { clip-path: inset(0 100% 0 0); transform: translateX(-12%) skewX(-6deg); }
+  to { clip-path: inset(-5%); }
+}
+@keyframes reply-type {
+  from { opacity: 0; transform: translateX(-.24em); }
 }
 @keyframes resolve-shape {
   from { opacity: 0; transform: rotate(-9deg) scale(.78); }
